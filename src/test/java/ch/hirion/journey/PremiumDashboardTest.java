@@ -58,9 +58,15 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   private static final Pattern SAVED_LINK = Pattern.compile("^Saved\\s*(\\d+)$");
   private static final DateTimeFormatter APPLIED_DAY = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
   private static final ZoneId ZURICH = ZoneId.of("Europe/Zurich");
-  /** PREM-5: a server function call that changes data; the id after /_serverFn/ changes with every deploy. */
-  private static final Predicate<Response> SERVER_FN_POST =
-        r -> "POST".equals(r.request().method()) && r.url().contains("/_serverFn/");
+  /**
+   * PREM-5 to PREM-7: the calls that save, unsave, apply and dismiss a job, told apart by the name of their parameter. Other calls look the same
+   * from outside: opening a list also loads the text of the selected job by a POST, and waiting for that answer let the
+   * test reload before the job was unsaved (CI 2026-12-29). The id after /_serverFn/ changes with every deploy.
+   */
+  private static final Predicate<Response> SAVE_CALL = serverCall("\"job\"");
+  private static final Predicate<Response> UNSAVE_CALL = serverCall("\"jobId\"");
+  private static final Predicate<Response> APPLIED_CALL = serverCall("\"via\"");
+  private static final Predicate<Response> DISMISS_CALL = serverCall("\"reason\"");
   /** PREM-6: open Applied up to this many times, 15 s each (its list is cached 30 s, D21). */
   private static final int APPLIED_ATTEMPTS = 3;
   /** PREM-6/7 cannot be undone on the site: only on a manual run (human decision 2026-11-10). */
@@ -163,7 +169,7 @@ public class PremiumDashboardTest extends PremiumAccountTest {
     assertThat(first.getByText(savedTitle, exactText())).isVisible(); // still the same first job
     // The site shows the saved job at once and stores it by a POST /_serverFn/<id> afterwards (site code). Wait for
     // that answer: in CI 2026-10-30 the next test reloaded too early and the server had 0 saved jobs (PREM-9).
-    Response saved = page.waitForResponse(SERVER_FN_POST,
+    Response saved = page.waitForResponse(SAVE_CALL,
           () -> first.getByRole(AriaRole.BUTTON, exactName("Save")).click());
     Assert.assertTrue(saved.ok(), "saving the job answered " + saved.status() + " " + saved.statusText());
     assertThat(jobs()).hasCount(n - 1, SETTLED);
@@ -210,7 +216,7 @@ public class PremiumDashboardTest extends PremiumAccountTest {
     Locator mine = jobsWithTitle(savedTitle);
     int sameTitle = mine.count();
     Assert.assertTrue(sameTitle >= 1, "the job saved by PREM-5 is not in Saved");
-    Response unsaved = page.waitForResponse(SERVER_FN_POST,
+    Response unsaved = page.waitForResponse(UNSAVE_CALL,
           () -> mine.first().getByRole(AriaRole.BUTTON, exactName("Saved")).click());
     Assert.assertTrue(unsaved.ok(), "unsaving the job answered " + unsaved.status() + " " + unsaved.statusText());
     assertThat(jobs()).hasCount(before - 1, SETTLED);
@@ -237,7 +243,9 @@ public class PremiumDashboardTest extends PremiumAccountTest {
     openFeed();
     assertThat(jobs()).hasCount(n, SETTLED);
     Assert.assertEquals(selectFirstJob(), title, "the first job of the feed changed");
-    main().getByRole(AriaRole.BUTTON, exactName("Applied")).click();
+    Response applied = page.waitForResponse(APPLIED_CALL,
+          () -> main().getByRole(AriaRole.BUTTON, exactName("Applied")).click());
+    Assert.assertTrue(applied.ok(), "marking the job as applied answered " + applied.status());
     assertThat(jobs()).hasCount(n - 1, SETTLED);
     // The job leaves the feed at once, the applied record is saved later, and Applied caches its own list for 30 s
     // (site code, candidate D21). Reopening /dashboard drops that cache, so every try starts with a reload (CI
@@ -266,12 +274,19 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   public void prem7_notRelevantRemovesJob() {
     requireFeedActions();
     int n = openFeedWithJobs();
-    main().getByRole(AriaRole.BUTTON, exactName("Not relevant")).click();
+    Response dismissed = page.waitForResponse(DISMISS_CALL,
+          () -> main().getByRole(AriaRole.BUTTON, exactName("Not relevant")).click());
+    Assert.assertTrue(dismissed.ok(), "dismissing the job answered " + dismissed.status());
     assertThat(jobs()).hasCount(n - 1, SETTLED);
   }
 
   // ---------------------------------------------------------------------------------------------
   // Helpers. None of them clicks "View job" or an AI button.
+
+  private static Predicate<Response> serverCall(String parameter) {
+    return r -> "POST".equals(r.request().method()) && r.url().contains("/_serverFn/")
+          && r.request().postData() != null && r.request().postData().contains(parameter);
+  }
 
   private void openDashboard() {
     open("/dashboard");
