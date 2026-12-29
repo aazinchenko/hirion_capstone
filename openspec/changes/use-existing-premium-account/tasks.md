@@ -20,7 +20,7 @@
 - [x] 4.3 `PremiumAiTest`: template names and the text for a job opened before. Verify: `mvn -q test-compile`.
 - [x] 4.4 Run PREM-3 to PREM-8 against a local copy of the page built from the site code (no account, nothing sent to the site). Verify: quote the result line.
 - [x] 4.5 README and docs/current-state.md: the Premium suite follows the new layout. Verify: `grep -n "PREM-4" docs/current-state.md`.
-- [ ] 4.6 Human: docs/intent.md gets the new Premium facts after the live run. Verify: human confirms.
+- [x] 4.6 Human: docs/intent.md gets the new Premium facts after the live run. Verify: human confirms.
 
 ## 3. Gate
 

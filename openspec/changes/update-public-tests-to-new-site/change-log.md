@@ -27,3 +27,8 @@
 - 3.2: `pnpm check` exit 0: `PASS: no forbidden patterns`; `Tests run: 73, Failures: 0, Errors: 0, Skipped: 0`;
   `spec:check ok — specs: 11 · active changes: 2 · archived: 16`.
 - 2.2 stays open: `docs/intent.md` is human-owned.
+
+## 2.2 docs/intent.md, updated by the human (2026-12-29)
+
+- `grep -n "ABOUT\|EMP " docs/intent.md` -> `20:ABOUT public page /about ...`, `21:EMP   public page /for-employers, demo form
+  only with a mocked network ...`; D23 and D24 are recorded there as candidates.

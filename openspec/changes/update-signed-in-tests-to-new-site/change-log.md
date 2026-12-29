@@ -39,3 +39,8 @@
 
 - 1.3: `Tests run: 37, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`; `dash12_workModeSurvivesReload` passed in 5.2 s.
   Cleanup: `delete 1/3: the site says "Your account has been deleted."`, `no longer signs in (Delete clicked 1x)`.
+
+## 2.2 docs/intent.md, updated by the human (2026-12-29)
+
+- The facts about the new signed-in area are in. The task stays open: open question 2 (is it intended that Saved, Applied
+  and Archive are closed for Free) has no answer yet and is marked OPEN in docs/intent.md.

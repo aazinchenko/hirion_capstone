@@ -17,6 +17,8 @@ SET   settings: profile fields, photo, security, plan & billing                 
 DEL   delete the test user at the end of every run                                -> change 3
 LINK  pages opened from emails: survey, unsubscribe, checkout return (guest)        -> sync-specs-with-site-scan
 PREM  the owner-granted Premium account (since 2026-11-10; trial before)          -> use-existing-premium-account
+ABOUT public page /about                                                          -> update-public-tests-to-new-site
+EMP   public page /for-employers, demo form only with a mocked network            -> update-public-tests-to-new-site
 
 ## Facts
 
@@ -33,57 +35,57 @@ CONFIRMED live 2026-09-25 (browser, signed-in test account):
 - Contact form (/contact), h1 "Talk to the team.": required fields labelled Name, Email,
   Subject, Message; submit button "Send message"; honeypot input#website, tabindex=-1.
 - Signup wizard (4 steps, "Step N of 4"):
-  - Step 1: First name, Last name, Email, Password. Errors: "Please enter your first and last
-    name." / "Enter an email and a password of at least 8 characters." / taken email:
-    "An account with this email already exists. Sign in instead."
-  - Step 2: CV upload, title "Upload your CV", "PDF, DOCX, TXT up to 10MB".
-    Without a file: "Please upload your CV to continue. It is what powers your job matches."
-  - Step 3: target roles, title "What roles are you looking for?".
-    Without a role: "Please add at least one target role to continue."
-  - Step 4: "Choose your plan": Premium Trial ("7 days free") and Free, Back, "See my matches".
-    PREMIUM TRIAL IS SELECTED BY DEFAULT. Free is preselected only via /signup?plan=free.
-    CONFIRMED live 2026-09-30 (temporary guest probe, "See my matches" never clicked, no account,
-    probe not committed; plan REG-09 / REG-11, question 9 of change 3):
-    - Step 4 preselection: /signup and /signup?plan=trial -> Premium Trial; /signup?plan=free -> Free;
-      /signup?plan=bogus -> Premium Trial (NOT "no card" as read from the site code on 2026-09-29).
-    - "Back" on step 4 -> "Step 3 of 4" still shows the chosen role chip ("QA / Test Engineer"), the
-      picker then says "1 selected" instead of "Add"; "Continue" -> step 4 again with the chosen plan
-      (Free) still selected. "Back" twice more -> "Step 2 of 4" still shows the file name "qa-cv.pdf".
-  - The account is created only on step 4. Steps 1-3 send nothing except the email-taken check.
-  - No email confirmation: after "See my matches" the user lands on /dashboard signed in;
-    a welcome email arrives with no action required.
+    - Step 1: First name, Last name, Email, Password. Errors: "Please enter your first and last
+      name." / "Enter an email and a password of at least 8 characters." / taken email:
+      "An account with this email already exists. Sign in instead."
+    - Step 2: CV upload, title "Upload your CV", "PDF, DOCX, TXT up to 10MB".
+      Without a file: "Please upload your CV to continue. It is what powers your job matches."
+    - Step 3: target roles, title "What roles are you looking for?".
+      Without a role: "Please add at least one target role to continue."
+    - Step 4: "Choose your plan": Premium Trial ("7 days free") and Free, Back, "See my matches".
+      PREMIUM TRIAL IS SELECTED BY DEFAULT. Free is preselected only via /signup?plan=free.
+      CONFIRMED live 2026-09-30 (temporary guest probe, "See my matches" never clicked, no account,
+      probe not committed; plan REG-09 / REG-11, question 9 of change 3):
+        - Step 4 preselection: /signup and /signup?plan=trial -> Premium Trial; /signup?plan=free -> Free;
+          /signup?plan=bogus -> Premium Trial (NOT "no card" as read from the site code on 2026-09-29).
+        - "Back" on step 4 -> "Step 3 of 4" still shows the chosen role chip ("QA / Test Engineer"), the
+          picker then says "1 selected" instead of "Add"; "Continue" -> step 4 again with the chosen plan
+          (Free) still selected. "Back" twice more -> "Step 2 of 4" still shows the file name "qa-cv.pdf".
+    - The account is created only on step 4. Steps 1-3 send nothing except the email-taken check.
+    - No email confirmation: after "See my matches" the user lands on /dashboard signed in;
+      a welcome email arrives with no action required.
 - Premium Trial lasts 7 days, then the account falls back to Free (no payment).
 - Dashboard: h1 "Welcome back, <first name>".
-  - Tabs are role=button (NOT role=tab): Job Feed, Saved, Applied, Archive, Analytics (PRO badge),
-    Preferences.
-  - Job card buttons: View job, Save, Tailor my CV, Write Cover Letter, Hide; match score "NN MATCH".
-    (recorded on the trial = Pro account. 2026-09-30, live + site code: a Free user's cards show only
-    View job, Save and Hide -- the AI buttons incl. "Help me stand out" are Pro-only; the score badge is
-    "87" + "match" in two spans, capitals only by CSS; Analytics is Pro-only, Free sees "Unlock Hirion Pro";
-    renamed to "Unlock Hirion Premium" / "Upgrade to Premium" by 2026-10-21.)
-  - "Applied" has no own button: Hide (aria-haspopup=menu) -> role=menu with menuitems
-    "Already applied" and "Not relevant".
-    - "Already applied": the job leaves the feed and appears in the Applied tab.
-    - "Not relevant": the job is removed from the feed.
-  - Save: the job leaves the Job Feed and appears in the Saved tab.
-  - Empty states: Saved "No saved jobs yet"; Applied "No applications tracked yet";
-    Archive "No archived jobs yet".
-  - Analytics: Section A "Your performance" (Total active jobs, Avg match score, Save rate,
-    Jobs in feed); Section B "Swiss market intelligence"; Section C "Positioning & opportunity".
-    There are NO saved / applied / hidden counters.
-    Save rate = round(saved / (saved + jobs in feed) * 100) %.
-    Example: feed of 10 jobs, Save on one -> Jobs in feed 9, Save rate 10%.
-  - Preferences: role=combobox fields Roles, Work mode, Locations, Industries, Company type,
-    Employment eligibility, Seniority, Languages; button "Save preferences".
+    - Tabs are role=button (NOT role=tab): Job Feed, Saved, Applied, Archive, Analytics (PRO badge),
+      Preferences.
+    - Job card buttons: View job, Save, Tailor my CV, Write Cover Letter, Hide; match score "NN MATCH".
+      (recorded on the trial = Pro account. 2026-09-30, live + site code: a Free user's cards show only
+      View job, Save and Hide -- the AI buttons incl. "Help me stand out" are Pro-only; the score badge is
+      "87" + "match" in two spans, capitals only by CSS; Analytics is Pro-only, Free sees "Unlock Hirion Pro";
+      renamed to "Unlock Hirion Premium" / "Upgrade to Premium" by 2026-10-21.)
+    - "Applied" has no own button: Hide (aria-haspopup=menu) -> role=menu with menuitems
+      "Already applied" and "Not relevant".
+        - "Already applied": the job leaves the feed and appears in the Applied tab.
+        - "Not relevant": the job is removed from the feed.
+    - Save: the job leaves the Job Feed and appears in the Saved tab.
+    - Empty states: Saved "No saved jobs yet"; Applied "No applications tracked yet";
+      Archive "No archived jobs yet".
+    - Analytics: Section A "Your performance" (Total active jobs, Avg match score, Save rate,
+      Jobs in feed); Section B "Swiss market intelligence"; Section C "Positioning & opportunity".
+      There are NO saved / applied / hidden counters.
+      Save rate = round(saved / (saved + jobs in feed) * 100) %.
+      Example: feed of 10 jobs, Save on one -> Jobs in feed 9, Save rate 10%.
+    - Preferences: role=combobox fields Roles, Work mode, Locations, Industries, Company type,
+      Employment eligibility, Seniority, Languages; button "Save preferences".
 - Settings: sections are role=button Profile / Security / Plan & Billing,
   deep links /settings?section=security and /settings?section=plan.
-  - Profile: Upload photo; First name*, Last name*, Email* (required); Phone; Country (combobox);
-    LinkedIn URL (free text, no validation by design); Headline; Short bio; CV block (View, Re-analyse, Replace; CV cannot be removed);
-    Skills; job-alert time and frequency; button "Save changes".
-  - Security: Current password, New password, Confirm new password (each with "Show password"),
-    "Update password"; below it the "Delete account" section.
-  - Plan & Billing (after default signup): "You're on the Pro plan.", "Renews on <date + 7 days>",
-    Cancel subscription, Monthly / Quarterly / Yearly, "Manage subscription".
+    - Profile: Upload photo; First name*, Last name*, Email* (required); Phone; Country (combobox);
+      LinkedIn URL (free text, no validation by design); Headline; Short bio; CV block (View, Re-analyse, Replace; CV cannot be removed);
+      Skills; job-alert time and frequency; button "Save changes".
+    - Security: Current password, New password, Confirm new password (each with "Show password"),
+      "Update password"; below it the "Delete account" section.
+    - Plan & Billing (after default signup): "You're on the Pro plan.", "Renews on <date + 7 days>",
+      Cancel subscription, Monthly / Quarterly / Yearly, "Manage subscription".
 - Delete account (Settings > Security): button "Delete account" -> dialog "Delete your account?",
   buttons "Cancel" / "Delete". Success: toast "Your account has been deleted.", sign-out,
   redirect to "/". Failure: "Could not delete your account."
@@ -159,6 +161,35 @@ CONFIRMED live 2026-10-24 (first -Dqa.ai journey run, human "да, запуст�
 - (site code) Job cards are <article> with the title as <h3>; the Saved tab cards use the same toggleSave, so "Saved"
   removes the job from Saved (ASSUMED until the first live run of the new PREM-5).
 
+CONFIRMED live 2026-12-29 (site redesign; public suite 73/73, Free suite 37/37, CI premium run 52622629473: 10 passed,
+5 skipped). Where this differs from the older facts above, this block is valid:
+- Home page: h1 "The Swiss job market under one roof."; hero links "For job seekers" -> /signup and "For employers" ->
+  /for-employers; header links How it works, Pricing, FAQ, About, Contact, For employers, Sign in, Get started.
+- Live job counter (#job-count): a guest types or picks a job title and sees the number of open jobs in Switzerland.
+- /about: h1 "Built in Switzerland. Made for the world."
+- /for-employers: h1 "Stop searching the old way. Hiring is changing."; form Name, Company, Work email, "Request a demo";
+  POST /api/public/contact with kind "employer-demo" (tests always mock it).
+- Signed-in area: sidebar (navigation "Account menu") with links instead of tab and section buttons. New entries:
+  Introductions, Messages, My CVs, Cover Letters, Refer & Earn (their content is not tested).
+- Dashboard h1 "Your job matches" (before: "Welcome back, <first name>").
+- Free plan: no job teaser; cards "You're part of the Hirion Talent Pool" and "Let Hirion scan the job market for you".
+  Saved, Applied, Archive and Analytics show "This feature is not available for free plans." and a link "Start free
+  trial" or "Upgrade to Premium" -> /settings?section=plan&buy=premium (never clicked).
+  OPEN: is it intended that a Free user can no longer save jobs or track applications? (question for the site owner)
+- "Your profile: N of 7 done" with "Complete my profile" -> Preferences. Preferences has new sections Employment type,
+  "Where are you currently based?" and "When you can start". Settings > Profile has the new field City.
+- Premium, desktop: list "Job matches", next to it the selected job with View job, Tailor my CV, Write Cover Letter,
+  Help me stand out, Applied, Not relevant (each once). The "Hide" menu is gone. Save is on every list entry.
+- Premium: "Saved" on a saved job removes it from Saved again, also after a reload.
+- Home page for a signed-in Premium user: no #pricing, header link "Home" -> /dashboard (before: "Dashboard").
+- Human decision 2026-12-29: PREM-15 may close the one-time notice "Welcome to your new dashboard!" with "Check it out".
+
+ASSUMED (site code 2026-12-29, not seen live):
+- "Applied" and "Not relevant" remove the job from the feed; Applied shows "Applied <date>" for the selected job
+  (PREM-6, PREM-7: only with -Dqa.feedActions=true).
+- AI dialogs: the templates are now "Professional" and "Modern" for CV and letter (PREM-12, PREM-13); a job opened before
+  shows "Showing what we generated for this job earlier." instead of the monthly counter (PREM-11).
+
 ASSUMED, NOT YET VERIFIED:
 - (site code 2026-10-23) /settings?buy=basic replaces the URL with ?section=plan and starts the Basic checkout at
   once for a Free user -- never opened by the tests.
@@ -171,102 +202,108 @@ ASSUMED, NOT YET VERIFIED:
 
 ## Known defects (each gets a KNOWN BUG test; the spec keeps the correct SHALL)
 D1   /imprint: 7 unfilled templates "[FILL: ...]", email mailto:[FILL: ...].              (walkthrough)
-     CLOSED 2026-10-24 (human decision: not relevant). Still visible live on 2026-10-24 (7 "[FILL", mailto:[FILL: ...]);
-     FOOT-3 and its two KNOWN BUG tests removed (change remove-foot3-imprint-d1).
+CLOSED 2026-10-24 (human decision: not relevant). Still visible live on 2026-10-24 (7 "[FILL", mailto:[FILL: ...]);
+FOOT-3 and its two KNOWN BUG tests removed (change remove-foot3-imprint-d1).
 D2   After switching to DE the text is German but <html lang> stays "en".                 (walkthrough)
-     CLOSED 2026-10-24 (human decision: fixed).
-     FIXED (seen live 2026-10-06): regular test now (I18N-4, change close-fixed-defects-d2-d4-d5).
+CLOSED 2026-10-24 (human decision: fixed).
+FIXED (seen live 2026-10-06): regular test now (I18N-4, change close-fixed-defects-d2-d4-d5).
 D3   Mobile 375 px: header links and Sign in hidden, no burger menu.                      (walkthrough)
-     NOT A DEFECT (human decision 2026-10-05): intended mobile design; QA-2 removed, no test.
+NOT A DEFECT (human decision 2026-10-05): intended mobile design; QA-2 removed, no test.
 D4   Pricing toggle Monthly / Quarterly / Yearly has no aria-pressed.                     (walkthrough)
-     CLOSED 2026-10-24 (human decision: fixed).
-     FIXED (seen live 2026-10-06): regular test now (PUB-4, change close-fixed-defects-d2-d4-d5).
+CLOSED 2026-10-24 (human decision: fixed).
+FIXED (seen live 2026-10-06): regular test now (PUB-4, change close-fixed-defects-d2-d4-d5).
 D5   /login: Email / Password inputs have no autocomplete.                                (walkthrough)
-     CLOSED 2026-10-24 (human decision: fixed).
-     FIXED (seen live 2026-10-06): regular test now (AUTH-3, change close-fixed-defects-d2-d4-d5).
+CLOSED 2026-10-24 (human decision: fixed).
+FIXED (seen live 2026-10-06): regular test now (AUTH-3, change close-fixed-defects-d2-d4-d5).
 D6   /signup: "Show password" has tabindex=-1, not reachable by keyboard.                 (walkthrough)
-     CLOSED 2026-10-24 (human decision: fixed).
-     FIXED (seen live 2026-10-06): regular test now (REG-10, change close-fixed-defects-d6-d10-d14).
+CLOSED 2026-10-24 (human decision: fixed).
+FIXED (seen live 2026-10-06): regular test now (REG-10, change close-fixed-defects-d6-d10-d14).
 D7   Settings > Phone accepts letters ("00000000000000jj").                  (screenshot, to re-check)
-     NOT A DEFECT (human decision 2026-09-30): Phone is free-form text by design; no test.
+NOT A DEFECT (human decision 2026-09-30): Phone is free-form text by design; no test.
 D8   Job titles show "?" instead of characters: "Senior Azure Engineer | ? oder ... Next Level ??".
-                                                                          (CONFIRMED live 2026-09-25)
-     Not reproduced 2026-09-30 in the feed of a new Free user: depends on the job ads in the feed,
-     so DASH-10 is a regular check, not a KNOWN BUG test.
-     2026-10-20: not observable any more for a Free user (the Job Feed is a locked teaser with blurred,
-     aria-hidden titles); DASH-10 removed in change update-plans-and-pricing.
-     CLOSED 2026-10-24 (human decision: not relevant).
+(CONFIRMED live 2026-09-25)
+Not reproduced 2026-09-30 in the feed of a new Free user: depends on the job ads in the feed,
+so DASH-10 is a regular check, not a KNOWN BUG test.
+2026-10-20: not observable any more for a Free user (the Job Feed is a locked teaser with blurred,
+aria-hidden titles); DASH-10 removed in change update-plans-and-pricing.
+CLOSED 2026-10-24 (human decision: not relevant).
 D9   Settings > Profile shows "You have unsaved changes" right after load, with no edits;
-     switching section opens "Unsaved changes -- Leave without saving?".  (CONFIRMED live 2026-09-25)
-     Workaround in tests: open sections via /settings?section=... .
-     Not reproduced 2026-09-30 on a new Free user (3 live runs, also on the fully loaded form). It was
-     seen on a manual account with odd Phone data; it probably depends on the stored profile, so SET-3 is
-     a regular check, not a KNOWN BUG test (human decision). Open question (ASSUMED): D9 appears when a
-     stored value differs from what the form shows (the site normalises Phone to "+41..." without spaces).
-     CLOSED 2026-10-24 (human decision: not relevant). SET-3 stays a regular check.
+switching section opens "Unsaved changes -- Leave without saving?".  (CONFIRMED live 2026-09-25)
+Workaround in tests: open sections via /settings?section=... .
+Not reproduced 2026-09-30 on a new Free user (3 live runs, also on the fully loaded form). It was
+seen on a manual account with odd Phone data; it probably depends on the stored profile, so SET-3 is
+a regular check, not a KNOWN BUG test (human decision). Open question (ASSUMED): D9 appears when a
+stored value differs from what the form shows (the site normalises Phone to "+41..." without spaces).
+CLOSED 2026-10-24 (human decision: not relevant). SET-3 stays a regular check.
 D10  Settings > Profile > Email* has no effective validation: an error is shown, but any string
-     is saved as the email.                                               (CONFIRMED live 2026-09-25)
-     CLOSED 2026-10-24 (human decision: fixed).
-     FIXED (seen live 2026-10-06): regular test now (SET-4, change close-fixed-defects-d6-d10-d14).
+is saved as the email.                                               (CONFIRMED live 2026-09-25)
+CLOSED 2026-10-24 (human decision: fixed).
+FIXED (seen live 2026-10-06): regular test now (SET-4, change close-fixed-defects-d6-d10-d14).
 
 D11  /signup step 1 accepts an invalid email such as "qa@": only "not empty" and "password >= 8" are
-     checked, the input is type=email but not inside a form, so the error comes only on step 4.
-                                                   (CONFIRMED live 2026-09-30: "qa@" -> "Step 2 of 4", no error)
-     CLOSED 2026-10-24 (human decision: not relevant; not re-checked live).
+checked, the input is type=email but not inside a form, so the error comes only on step 4.
+(CONFIRMED live 2026-09-30: "qa@" -> "Step 2 of 4", no error)
+CLOSED 2026-10-24 (human decision: not relevant; not re-checked live).
 D12  /signup step 4: the Premium Trial / Free cards do not expose which one is selected (no
-     aria-pressed / aria-checked / role=radio); the selection is only visual.
-                                                   (candidate, from the site code 2026-09-29, confirm live)
-     FIXED (seen live 2026-10-19): the cards (now Free / Basic / Premium) expose aria-pressed; REG-7 checks
-     it (change update-plans-and-pricing).
-     CLOSED 2026-10-24 (human decision: fixed).
+aria-pressed / aria-checked / role=radio); the selection is only visual.
+(candidate, from the site code 2026-09-29, confirm live)
+FIXED (seen live 2026-10-19): the cards (now Free / Basic / Premium) expose aria-pressed; REG-7 checks
+it (change update-plans-and-pricing).
+CLOSED 2026-10-24 (human decision: fixed).
 
 D13  /signup step 3: the role picker is <button role="combobox"> with the visible text "Add" but no
-     accessible name (a combobox does not take its name from content, no aria-label); a screen reader
-     announces only "combobox". The same unnamed picker is used for every field of Dashboard > Preferences
-     (site code, 2026-09-30).                          (candidate, seen in the live run 2026-09-29)
+accessible name (a combobox does not take its name from content, no aria-label); a screen reader
+announces only "combobox". The same unnamed picker is used for every field of Dashboard > Preferences
+(site code, 2026-09-30).                          (candidate, seen in the live run 2026-09-29)
 D14  Settings > Profile: First name, Last name and Email show a "*" in the label (aria-hidden), but the inputs
-     have no required / aria-required, so browsers and screen readers do not know they are required.
-                                                   (from the site code 2026-09-30, human decision: KNOWN BUG)
-     FIXED (seen live 2026-10-06): regular test now (SET-2, change close-fixed-defects-d6-d10-d14).
-     CLOSED 2026-10-24 (human decision: fixed).
+have no required / aria-required, so browsers and screen readers do not know they are required.
+(from the site code 2026-09-30, human decision: KNOWN BUG)
+FIXED (seen live 2026-10-06): regular test now (SET-2, change close-fixed-defects-d6-d10-d14).
+CLOSED 2026-10-24 (human decision: fixed).
 D16  /signup?plan=basic, the target of the home page link "Choose Basic", does not preselect Basic on step 4:
-     the page drops plan=basic from the URL, Premium is selected and the button says "Start my free trial".
-                                                   (CONFIRMED live 2026-10-20 by a guest probe; KNOWN BUG,
-                                                   REG-7, change update-plans-and-pricing)
-     FIXED (CI Free run 2026-10-25 07:38 UTC, reproduced by a guest run; plan=basic stays in the URL): regular
-     test now (REG-7, PUB-5 follows "Choose Basic"; change close-d16-update-survey-text).
+the page drops plan=basic from the URL, Premium is selected and the button says "Start my free trial".
+(CONFIRMED live 2026-10-20 by a guest probe; KNOWN BUG,
+REG-7, change update-plans-and-pricing)
+FIXED (CI Free run 2026-10-25 07:38 UTC, reproduced by a guest run; plan=basic stays in the URL): regular
+test now (REG-7, PUB-5 follows "Choose Basic"; change close-d16-update-survey-text).
 D17  /survey question 2: the rating options 2, 3 and 4 (radio buttons q2-4 / q2-3 / q2-2) have an empty label, so
-     a screen reader announces only "radio button".             (candidate, seen live 2026-10-23)
+a screen reader announces only "radio button".             (candidate, seen live 2026-10-23)
 D18  /checkout/return without a checkout session says "No session found", but its link "Go to my account" carries
-     checkout=success, and Settings then announces "Welcome to Premium!" (site code).
-                                                   (candidate, link seen live 2026-10-23, toast ASSUMED)
+checkout=success, and Settings then announces "Welcome to Premium!" (site code).
+(candidate, link seen live 2026-10-23, toast ASSUMED)
 D19  /forgot-password: the link "Back to home" points to /login, while on /login and /signup it points to /.
-                                                   (candidate, seen live 2026-10-23)
-     CLOSED 2026-10-24 (human decision: not relevant). Still visible live on 2026-10-24.
+(candidate, seen live 2026-10-23)
+CLOSED 2026-10-24 (human decision: not relevant). Still visible live on 2026-10-24.
 D20  Dashboard: a Premium trial user still sees the badge on the Analytics tab ("Analytics PRO"), although
-     Analytics is unlocked for them; by the site code the badge is meant only for users without the paid plan.
-                                                   (seen live 2026-10-24 in the Premium probe; KNOWN BUG by human
-                                                   decision 2026-10-24, PREM-8, change add-premium-trial-journey)
-     2026-10-24 live journey run: NOT reproduced -- the button was named exactly "Analytics" within 5 s. By the site
-     code the badge shows while isPro is false, also while the subscription is loading: the probe probably read
-     the text during loading. CLOSED 2026-10-24 (human decision: "D20 закрыть"); PREM-8 checks the plain name as a
-     regular test.
+Analytics is unlocked for them; by the site code the badge is meant only for users without the paid plan.
+(seen live 2026-10-24 in the Premium probe; KNOWN BUG by human
+decision 2026-10-24, PREM-8, change add-premium-trial-journey)
+2026-10-24 live journey run: NOT reproduced -- the button was named exactly "Analytics" within 5 s. By the site
+code the badge shows while isPro is false, also while the subscription is loading: the probe probably read
+the text during loading. CLOSED 2026-10-24 (human decision: "D20 закрыть"); PREM-8 checks the plain name as a
+regular test.
 D21  Dashboard: right after "Already applied" the Applied tab can stay empty for up to 30 s. The card leaves the
-     feed at once (optimistic), the applied record is saved by a second request, and the Applied tab reads its own
-     cached list ["applied-jobs-dated"] (staleTime 30 s) that the action does not refresh (only ["applied-jobs"]).
-                                                   (candidate, site code 2026-10-30, ASSUMED; CI premium run
-                                                   2026-10-30 10:05 UTC: PREM-6 found no "Applied <date>" in 15 s)
-     (D15 is not used here: the 2026-10-15 candidate "saved job shown for a moment after reload" was decided
-     by the human outside this file.)
+feed at once (optimistic), the applied record is saved by a second request, and the Applied tab reads its own
+cached list ["applied-jobs-dated"] (staleTime 30 s) that the action does not refresh (only ["applied-jobs"]).
+(candidate, site code 2026-10-30, ASSUMED; CI premium run
+2026-10-30 10:05 UTC: PREM-6 found no "Applied <date>" in 15 s)
+(D15 is not used here: the 2026-10-15 candidate "saved job shown for a moment after reload" was decided
+by the human outside this file.)
 D22  Public site: GET /contact sometimes answers 502 Bad Gateway. Only /contact so far, only in CI (GitHub runner,
-     public suite with 4 classes in parallel, several tests open /contact at nearly the same time).
-                                                   (candidate, human decision 2026-11-10 to record it; evidence:
-                                                   CI public 2026-10-28 QA-3 "502 on /contact"; 2026-10-30 CONT-2
-                                                   "Send message" not found; 2026-11-10 20:26 UTC CONT-4 "Name" not
-                                                   found in 10 s; 2026-11-10 20:57 UTC QA-3 "GET /contact answered
-                                                   502" (BaseTest 5xx check). Not reproduced locally: 40 requests on
-                                                   2026-11-10 ~21:00 all 200. Load as cause is ASSUMED.)
-     No retry is added to the tests: it would hide the server error. Re-run the failed CI job.
+public suite with 4 classes in parallel, several tests open /contact at nearly the same time).
+(candidate, human decision 2026-11-10 to record it; evidence:
+CI public 2026-10-28 QA-3 "502 on /contact"; 2026-10-30 CONT-2
+"Send message" not found; 2026-11-10 20:26 UTC CONT-4 "Name" not
+found in 10 s; 2026-11-10 20:57 UTC QA-3 "GET /contact answered
+502" (BaseTest 5xx check). Not reproduced locally: 40 requests on
+2026-11-10 ~21:00 all 200. Load as cause is ASSUMED.)
+No retry is added to the tests: it would hide the server error. Re-run the failed CI job.
+D23  Public site: after switching to FR, DE or IT the document title of / stays English.
+(candidate, seen live 2026-12-29)
+D24  /sitemap.xml lists /, /login, /signup and /contact, but not /about and /for-employers.
+(candidate, seen live 2026-12-29)
+D25  Home page of a signed-in user: the header link "Home" is not translated in FR, DE and IT.
+(candidate, site code 2026-12-29, ASSUMED)
 
 ## Done means
 - `pnpm check` exits 0 and ends with non-zero counters: specs: 9 · active changes: 0 · archived: 4.

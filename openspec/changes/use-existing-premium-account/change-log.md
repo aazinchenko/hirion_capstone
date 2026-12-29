@@ -118,3 +118,8 @@ checks, SkipException when no card. Compile + CheckLocatorRules PASS; `openspec 
 - 3.2: `Change 'use-existing-premium-account' is valid`; `pnpm check` exit 0 on the same test code (quoted above); the
   public suite of the same commit is green in CI too (run 52622146599).
 - Not seen live in the new layout: PREM-6, PREM-7 (feed actions) and PREM-11 to PREM-13 (AI).
+
+## 4.6 docs/intent.md, updated by the human (2026-12-29)
+
+- The block "CONFIRMED live 2026-12-29" holds the new Premium facts, the block "ASSUMED (site code 2026-12-29, not seen
+  live)" PREM-6, 7 and PREM-11 to 13; D25 is recorded as a candidate.

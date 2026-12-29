@@ -8,7 +8,7 @@
 ## 2. Docs
 
 - [x] 2.1 `README.md` and `docs/current-state.md`: public suite 73 tests, new groups, candidates D23 and D24. Verify: `grep -n "73\|D23\|D24" README.md docs/current-state.md`.
-- [ ] 2.2 Human: `docs/intent.md` gets the groups ABOUT and EMP and the facts of 2026-12-29. Verify: `grep -n "ABOUT\|EMP " docs/intent.md`.
+- [x] 2.2 Human: `docs/intent.md` gets the groups ABOUT and EMP and the facts of 2026-12-29. Verify: `grep -n "ABOUT\|EMP " docs/intent.md`.
 
 ## 3. Gate
 
