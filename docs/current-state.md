@@ -3,12 +3,18 @@
 ## Update 2026-12-29 -- read this first
 - hirion.ch has a new home page, /about and /for-employers. Change `update-public-tests-to-new-site` (ACTIVE, not
   archived): new headings and metadata (PUB-1, I18N-1/2/3/5, QA-4, FOOT-1), new PUB-6, PUB-7, ABOUT-1, EMP-1..3.
-  Suites: public 73 (63 before), Free 36, Premium 15, all 124.
+  Suites after both changes: public 73, Free 37, Premium 15, all 125.
+- The signed-in area is new too: change `update-signed-in-tests-to-new-site` (ACTIVE). Sidebar "Account menu" instead of
+  tabs, heading "Your job matches", no job teaser; Saved, Applied, Archive and Analytics are closed for Free. Second live
+  run: 37 of 37 green.
 - Account deletion is unreliable: 21 CI runs since 2026-11-12 could not confirm it (JourneyCleanup waits 15 s for
   "/"). Signup step 1 on 2026-12-29: 13 of the 21 accounts still exist (first one from the run of 2026-12-08), 8 are
-  free. Cause unknown; the site's answer after "Delete" is not logged. The human disabled the CI workflow; do not
-  enable it before the cleanup is fixed (JourneyCleanup is human-owned).
-- Still red, not part of this change: REG-9 (new dashboard heading), PREM-4, PREM-5, PREM-8, PREM-10 (new layout).
+  free. Cause unknown. JourneyCleanup (human-owned) was replaced on 2026-12-29: it logs the site's answer, waits
+  45 s, retries and proves the deletion by a refused sign-in; three live runs deleted their account with one click. The
+  human disabled the CI workflow; it is still disabled.
+- Still red, needs its own change: PREM-4, PREM-5, PREM-8, PREM-10 (new layout).
+- D13 looks fixed on the dashboard: the Preferences pickers have accessible names (seen live 2026-12-29).
+- For the site owner: is it intended that a Free user can no longer save jobs or track applications?
 - Candidates for a human decision: D23 (the title of "/" stays English in FR, DE and IT), D24 (sitemap.xml lacks
   /about and /for-employers). No tests for them yet.
 

@@ -249,7 +249,7 @@ public class RegistrationTest extends BaseTest {
     user.accountCreated = true;
     user.save();
     context.storageState(new BrowserContext.StorageStateOptions().setPath(Paths.get(".auth/user.json")));
-    assertThat(h1("Welcome back, " + user.firstName)).isVisible(STEP);
+    assertThat(h1("Your job matches")).isVisible(STEP);
   }
 
   // REG-10

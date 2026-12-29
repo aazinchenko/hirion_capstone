@@ -34,7 +34,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  *
  * <p>Starts signed in from .auth/user.json (written by reg9) and is skipped when group "registered" did not
  * pass. Sections are opened by the deep links /settings?section=security and ?section=plan (workaround for
- * D9); only the SET-3 checks click "Profile" / "Security". Never clicked: "Delete account" (only JourneyCleanup
+ * D9); only the SET-1 and SET-3 checks click the links of the sidebar "Account menu". Never clicked: "Delete account" (only JourneyCleanup
  * deletes), "Upload photo", "Replace", "Re-analyse", anything in Plan & Billing. No test types a valid
  * foreign email: the site would send a confirmation link to it. SET-5 changes the password and runs last.
  * Emails and passwords are never printed.
@@ -43,9 +43,10 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 public class SettingsTest extends AuthenticatedTest {
 
   private static final Pattern DASHBOARD_URL = Pattern.compile("/dashboard([?#].*)?$");
-  private static final List<String> SECTIONS = List.of("Profile", "Security", "Plan & Billing");
+  private static final List<String> SECTIONS = List.of("Security", "Plan & Billing", "Profile"); // click order
   private static final List<String> PROFILE_FIELDS =
-        List.of("First name", "Last name", "Email", "Phone", "LinkedIn URL", "Headline", "Short bio");
+        List.of("First name", "Last name", "Email", "Phone", "City", "LinkedIn URL", "Headline",
+              "Short bio");
   private static final List<String> REQUIRED_FIELDS = List.of("First name", "Last name", "Email");
   private static final List<String> PASSWORD_FIELDS =
         List.of("Current password", "New password", "Confirm new password");
@@ -83,20 +84,22 @@ public class SettingsTest extends AuthenticatedTest {
   // SET-1
 
   @Feature("account-settings")
-  @Story("SET-1 Settings sections and deep link")
+  @Story("SET-1 Settings sections in the sidebar and deep link")
   @Test(priority = 1, dependsOnGroups = "registered", description = "SET-1 Section buttons")
   public void set1_sectionButtons() {
     open("/settings");
     for (String name : SECTIONS) {
-      assertThat(role(AriaRole.BUTTON, name)).isVisible(SLOW);
+      sidebarLink(name).click(); // opens the section, nothing in it is clicked
+      assertThat(h1(name)).isVisible(SLOW);
     }
   }
 
   @Feature("account-settings")
-  @Story("SET-1 Settings sections and deep link")
+  @Story("SET-1 Settings sections in the sidebar and deep link")
   @Test(priority = 2, dependsOnGroups = "registered", description = "SET-1 Security deep link")
   public void set1_securityDeepLink() {
     open("/settings?section=security");
+    assertThat(h1("Security")).isVisible(SLOW);
     assertThat(field("Current password")).isVisible(SLOW);
     assertThat(role(AriaRole.BUTTON, "Update password")).isVisible();
   }
@@ -163,7 +166,7 @@ public class SettingsTest extends AuthenticatedTest {
   public void set3_freshProfileNoUnsavedNotice() {
     TestUser user = registeredUser();
     open("/settings");
-    role(AriaRole.BUTTON, "Profile").click();
+    sidebarLink("Profile").click();
     waitForProfile(user);
     // Only visible matches count: a hidden duplicate (sr-only, aria-live) must not hide D9.
     // Checked once the form has settled (review 2026-09-30 #1); a later notice is caught by set3_switch.
@@ -177,9 +180,9 @@ public class SettingsTest extends AuthenticatedTest {
   public void set3_switchSectionWithoutEdits() {
     TestUser user = registeredUser();
     open("/settings");
-    role(AriaRole.BUTTON, "Profile").click();
+    sidebarLink("Profile").click();
     waitForProfile(user);
-    role(AriaRole.BUTTON, "Security").click();
+    sidebarLink("Security").click();
     // Wait until the switch has an outcome: the Security form OR the D9 dialog. Neither -> TimeoutError (red).
     // Neither "Stay on this page" nor "Leave without saving" is clicked.
     Locator security = field("Current password");
@@ -329,6 +332,11 @@ public class SettingsTest extends AuthenticatedTest {
 
   // ---------------------------------------------------------------------------------------------
   // Helpers. None of them clicks "Delete account", "Upload photo", "Replace", "Re-analyse" or Plan & Billing.
+
+  private Locator sidebarLink(String name) {
+    return page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Account menu").setExact(true))
+          .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(name).setExact(true));
+  }
 
   /** /settings shows Profile by default; waits until the form holds the test user's data. */
   private void openProfile(TestUser user) {
