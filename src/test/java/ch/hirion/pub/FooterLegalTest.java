@@ -35,6 +35,7 @@ public class FooterLegalTest extends PublicPageTest {
     assertThat(footerLink("Terms")).hasAttribute("href", "/terms");
     assertThat(footerLink("Imprint")).hasAttribute("href", "/imprint");
     assertThat(footerLink("Contact")).hasAttribute("href", "/contact");
+    assertThat(footerLink("About")).hasAttribute("href", "/about");
   }
 
   @Story("FOOT-1 Footer links to legal pages and contact")
@@ -50,7 +51,8 @@ public class FooterLegalTest extends PublicPageTest {
   @Test(description = "FOOT-1 Internal footer links respond")
   public void foot1_internalLinksRespond() {
     SoftAssert soft = new SoftAssert();
-    for (String path : List.of("/", "/contact", "/privacy", "/terms", "/imprint")) {
+    for (String path : List.of("/", "/contact", "/privacy", "/terms", "/imprint", "/about",
+          "/for-employers")) {
       soft.assertEquals(page.request().get(BASE_URL + path).status(), 200, "status of " + path);
     }
     soft.assertAll(); // reports every broken link at once, not only the first

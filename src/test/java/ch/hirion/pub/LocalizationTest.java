@@ -15,10 +15,10 @@ import static org.testng.Assert.assertEquals;
 @Feature("localization")
 public class LocalizationTest extends PublicPageTest {
 
-  private static final String H1_EN = "Your AI job agent for Switzerland.";
-  private static final String H1_DE = "Dein KI-Job-Agent für die Schweiz.";
-  private static final String H1_FR = "Votre agent IA d'emploi pour la Suisse.";
-  private static final String H1_IT = "Il tuo agente IA per il lavoro in Svizzera.";
+  private static final String H1_EN = "The Swiss job market under one roof.";
+  private static final String H1_DE = "Der Schweizer Stellenmarkt unter einem Dach.";
+  private static final String H1_FR = "Le marché de l'emploi suisse sous un même toit.";
+  private static final String H1_IT = "Il mercato del lavoro svizzero sotto un unico tetto.";
   private static final String H1_CONTACT_DE = "Sprich mit dem Team.";
 
   /**

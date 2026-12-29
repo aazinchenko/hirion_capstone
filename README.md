@@ -6,7 +6,7 @@ The project is the capstone of the *Agentic Engineering Crash Course*. Its quest
 
 | | |
 |---|---|
-| **Tests** | 114 automated tests (public 63 + Free 36 + Premium 15; in Premium 3 AI tests run only with `-Dqa.ai=true`, 2 feed actions only with `-Dqa.feedActions=true`) after change `use-existing-premium-account` (2026-11-10); last all-green CI run with 97 tests: [37501768600](https://github.com/aazinchenko/hirion_capstone/actions/runs/37501768600); CI workflow `.github/workflows/tests.yml` |
+| **Tests** | 124 automated tests (public 73 + Free 36 + Premium 15; in Premium 3 AI tests run only with `-Dqa.ai=true`, 2 feed actions only with `-Dqa.feedActions=true`) after change `update-public-tests-to-new-site` (2026-12-29); last all-green CI run with 97 tests: [37501768600](https://github.com/aazinchenko/hirion_capstone/actions/runs/37501768600); CI workflow `.github/workflows/tests.yml` |
 | **Specs** | 11 capabilities, 72 requirements, 110 scenarios (OpenSpec) |
 | **Defects found on the live site** | 13 reported, 8 pinned by `KNOWN BUG` tests; 6 of them (D2, D4, D5, D6, D10, D14) fixed by the site, now regular tests; D12 fixed by the site; D16 fixed by the site 2026-10-25 (no `KNOWN BUG` test left); D20 closed 2026-10-24; D1, D8, D9, D11, D19 closed as not relevant (2026-10-24, FOOT-3 removed) |
 | **Timeline** | 25 Sep - 6 Oct 2026, 100 commits |
@@ -16,11 +16,13 @@ The project is the capstone of the *Agentic Engineering Crash Course*. Its quest
 
 ## What is tested
 
-**Public site** (63 tests, run in parallel, no account needed)
+**Public site** (73 tests, run in parallel, no account needed)
 
 | Area | What the tests check |
 |---|---|
-| Home page | hero, pricing toggle, FAQ accordion, calls to action |
+| Home page | hero, header links, live job counter, pricing toggle, FAQ accordion, calls to action |
+| About page | title, heading and the link to signup |
+| Employers page | "Request a demo" form: required fields, invalid email, one request; the network is mocked, nothing is really sent |
 | Footer and legal pages | every footer link answers HTTP 200; Imprint, Privacy and Terms headings and titles, update dates |
 | Localization | EN / DE / FR / IT switch, translated headings and buttons |
 | Contact form | validation, honeypot field, confirmation toast; the network is mocked, nothing is really sent |

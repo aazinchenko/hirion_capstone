@@ -48,9 +48,10 @@ public class QualityTest extends PublicPageTest {
   @Test(description = "QA-4 Home page metadata")
   public void qa4_homeMetadata() {
     open("/");
-    assertThat(page).hasTitle("Hirion, Swiss jobs matched to your CV, sent by email");
+    assertThat(page).hasTitle("Hirion, The Swiss job market under one roof");
     assertEquals(page.evaluate("() => document.querySelector('meta[name=\"description\"]')?.content"),
-          "Stop scrolling job boards. Hirion scans every Swiss source and delivers only the roles that match your profile.");
+          "One platform helping candidates navigate their careers and companies discover their next great hire."
+                + " AI job matching for Switzerland.");
     assertEquals(page.evaluate("() => document.querySelector('link[rel=\"canonical\"]')?.href"),
           "https://hirion.ch/");
     assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasCount(1);

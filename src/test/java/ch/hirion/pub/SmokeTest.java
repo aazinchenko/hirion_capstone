@@ -3,6 +3,7 @@ package ch.hirion.pub;
 import ch.hirion.support.BaseTest;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitUntilState;
 import io.qameta.allure.Epic;
@@ -12,17 +13,31 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.testng.Assert.assertTrue;
 
 /** Group PUB: home page smoke, openspec/changes/add-home-smoke/specs/home-page/spec.md. Guest only. */
 @Epic("Public site")
 @Feature("home-page")
 public class SmokeTest extends BaseTest {
 
+  /** Digits with any thousands separator, then the rest of the counter line. */
+  private static final Pattern OPEN_JOBS = Pattern.compile(
+        "^([\\d,.'’\\s]+) open jobs? for \"Accountant\" in Switzerland right now$");
+  /** The counter asks the server for every title. */
+  private static final LocatorAssertions.IsVisibleOptions COUNTED =
+        new LocatorAssertions.IsVisibleOptions().setTimeout(15_000);
+  private static final Map<String, String> HEADER_LINKS = Map.of("How it works", "/#how", "Pricing", "/#pricing",
+        "FAQ", "/#faq", "About", "/about", "Contact", "/contact", "For employers", "/for-employers",
+        "Sign in", "/login", "Get started", "/signup");
+
   private Locator faq;
   private Locator pricing;
+  private Locator jobCount;
 
   @BeforeMethod(alwaysRun = true) // runs after BaseTest.openContext (superclass first)
   public void openHome() {
@@ -36,6 +51,7 @@ public class SmokeTest extends BaseTest {
           new Page.WaitForFunctionOptions().setTimeout(30_000));
     faq = page.locator("#faq"); // locator-exception: section anchor #faq
     pricing = page.locator("#pricing"); // locator-exception: section anchor #pricing
+    jobCount = page.locator("#job-count"); // locator-exception: section anchor #job-count
   }
 
   private Locator inSection(Locator section, AriaRole role, String name) {
@@ -51,8 +67,20 @@ public class SmokeTest extends BaseTest {
   @Story("PUB-1 Hero call to action opens signup")
   @Test(description = "PUB-1 Guest clicks the hero CTA")
   public void pub1_heroCtaOpensSignup() {
-    role(AriaRole.LINK, "Get my personalized jobs").click();
+    heroLink("For job seekers").click();
     assertThat(page).hasURL(Pattern.compile("/signup([?#].*)?$"));
+  }
+
+  @Story("PUB-1 Hero call to action opens signup")
+  @Test(description = "PUB-1 Employer clicks the hero link")
+  public void pub1_heroEmployersLink() {
+    heroLink("For employers").click();
+    assertThat(page).hasURL(Pattern.compile("/for-employers([?#].*)?$"));
+  }
+
+  /** The closing section of the page repeats both hero links; the hero comes first in main. */
+  private Locator heroLink(String name) {
+    return inSection(page.getByRole(AriaRole.MAIN), AriaRole.LINK, name).first();
   }
 
   // PUB-2
@@ -161,5 +189,46 @@ public class SmokeTest extends BaseTest {
   public void pub5_paidPlanCta() {
     inSection(pricing, AriaRole.LINK, "Start 7-day free trial").click();
     assertThat(page).hasURL(Pattern.compile("/signup\\?(.*&)?plan=trial(&.*)?$"));
+  }
+
+  // PUB-6: read-only searches; the numbers change daily, so only "> 0" is checked
+
+  @Story("PUB-6 Live job counter")
+  @Test(description = "PUB-6 Suggested title shows a count")
+  public void pub6_suggestedTitleShowsCount() {
+    inSection(jobCount, AriaRole.BUTTON, "Accountant").click();
+    Locator line = jobCount.getByText(OPEN_JOBS);
+    assertThat(line).isVisible(COUNTED);
+    Matcher found = OPEN_JOBS.matcher(line.innerText().trim());
+    assertTrue(found.matches(), "counter line: " + line.innerText());
+    assertTrue(Integer.parseInt(found.group(1).replaceAll("\\D", "")) > 0, "no open jobs: " + line.innerText());
+    assertThat(jobCount.getByText(Pattern.compile("^Top cantons$", Pattern.CASE_INSENSITIVE))).isVisible();
+    assertThat(inSection(jobCount, AriaRole.LINK, "Get the ones that fit your CV")).hasAttribute("href", "/signup");
+  }
+
+  @Story("PUB-6 Live job counter")
+  @Test(description = "PUB-6 Unknown title shows no jobs")
+  public void pub6_unknownTitleShowsNoJobs() {
+    jobCount.getByRole(AriaRole.TEXTBOX, new Locator.GetByRoleOptions().setName("e.g. Financial Controller")
+          .setExact(true)).fill("zzqxwv");
+    inSection(jobCount, AriaRole.BUTTON, "Show results").click();
+    assertThat(jobCount.getByText(Pattern.compile("^No jobs titled \"zzqxwv\" right now\\."))).isVisible(COUNTED);
+  }
+
+  @Story("PUB-6 Live job counter")
+  @Test(description = "PUB-6 Empty title cannot be searched")
+  public void pub6_emptyTitleDisabled() {
+    assertThat(inSection(jobCount, AriaRole.BUTTON, "Show results")).isDisabled();
+  }
+
+  // PUB-7
+
+  @Story("PUB-7 Header links")
+  @Test(description = "PUB-7 Header link targets")
+  public void pub7_headerLinkTargets() {
+    page.setViewportSize(1280, 800); // the links are hidden on phones
+    Locator header = page.getByRole(AriaRole.BANNER);
+    HEADER_LINKS.forEach((name, href) ->
+          assertThat(inSection(header, AriaRole.LINK, name)).hasAttribute("href", href));
   }
 }
