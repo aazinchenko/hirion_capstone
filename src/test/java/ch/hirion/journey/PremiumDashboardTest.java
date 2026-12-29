@@ -32,8 +32,10 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * <p>The account is permanent, so every check is relative to its current state (counts before / after) and the job
  * saved by PREM-5 is unsaved again (prem5_unsave). Read-only checks run first (priorities 103-107), the AI dialogs next
  * (PremiumAiTest, 108-110), then save (111), save rate (112), unsave (113), and the irreversible PREM-6/7 (114-115)
- * only with -Dqa.feedActions=true. Each card is an article with the job title as heading. When the feed has no card
- * left for an action, the test is skipped, not failed. Never clicked: "View job" (opens the employer's site), the AI
+ * only with -Dqa.feedActions=true. Since the new layout (2026-12) a job is an entry of the list "Job matches" and the
+ * actions belong to the selected job next to the list; at first the first entry is selected. The page also holds the
+ * phone cards, hidden by CSS, so jobs are counted only by role inside that list. When the feed has no job left for an
+ * action, the test is skipped, not failed. Never clicked: "View job" (opens the employer's site), the AI
  * buttons (only PremiumAiTest), "Save preferences", anything in Settings.
  */
 @Epic("User journey")
@@ -41,19 +43,25 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 public class PremiumDashboardTest extends PremiumAccountTest {
 
   private static final Pattern DASHBOARD_URL = Pattern.compile("/dashboard([?#].*)?$");
-  /** Card actions besides "Tailor my CV", which is the card counter itself. */
-  private static final List<String> CARD_ACTIONS =
-        List.of("View job", "Save", "Write Cover Letter", "Help me stand out", "Hide");
+  /** Shown once, for the selected job. */
+  private static final List<String> JOB_ACTIONS =
+        List.of("View job", "Tailor my CV", "Write Cover Letter", "Help me stand out", "Applied", "Not relevant");
+  private static final String REMOVE_EXTERNAL = "Remove this external job (does not affect your matches)";
+  private static final Pattern MATCH_SCORE = Pattern.compile("\\d+% match");
+  private static final List<String> GATE_TEXTS = List.of("This feature is not available for free plans.",
+        "This feature is available on Premium.", "Unlock Hirion Premium");
   private static final List<String> ANALYTICS_TEXTS = List.of("Your performance", "Swiss market intelligence",
         "Positioning & opportunity", "Total active jobs", "Avg match score", "Save rate", "Jobs in feed");
-  private static final Pattern ANALYTICS_TAB = Pattern.compile("^Analytics( Pro)?$", Pattern.CASE_INSENSITIVE);
-  private static final Pattern APPLIED_ON = Pattern.compile("^Applied ([A-Z][a-z]{2} \\d{1,2}, \\d{4})$");
+  /** The line above the Applied list; it is there only after the list has loaded. */
+  private static final Pattern APPLIED_LOADED = Pattern.compile("^Applied\\s*\u00b7\\s*\\d+$");
+  /** Text of the sidebar link: the counter is there only after the saved jobs have loaded. */
+  private static final Pattern SAVED_LINK = Pattern.compile("^Saved\\s*(\\d+)$");
   private static final DateTimeFormatter APPLIED_DAY = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
   private static final ZoneId ZURICH = ZoneId.of("Europe/Zurich");
   /** PREM-5: a server function call that changes data; the id after /_serverFn/ changes with every deploy. */
   private static final Predicate<Response> SERVER_FN_POST =
         r -> "POST".equals(r.request().method()) && r.url().contains("/_serverFn/");
-  /** PREM-6: open the Applied tab up to this many times, 15 s each (its list is cached 30 s, D21). */
+  /** PREM-6: open Applied up to this many times, 15 s each (its list is cached 30 s, D21). */
   private static final int APPLIED_ATTEMPTS = 3;
   /** PREM-6/7 cannot be undone on the site: only on a manual run (human decision 2026-11-10). */
   private static final boolean FEED_ACTIONS = Boolean.getBoolean("qa.feedActions");
@@ -73,17 +81,19 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Test(priority = 103, dependsOnGroups = "premium", description = "PREM-3 Job cards after the activation")
   public void prem3_jobCardsInsteadOfTeaser() {
     openDashboard();
-    // No activation delay: the account is Premium already. The permanent account can run out of jobs (PREM-6/7 remove
-    // them for good; CI 2026-11-10 21:21 UTC had none), then the feed says "No new matches right now" (site code).
-    Locator empty = main().getByText("No new matches right now", new Locator.GetByTextOptions().setExact(true));
-    assertThat(cards().or(empty).first()).isVisible(FEED_LOADED);
+    // The permanent account can run out of jobs (PREM-6/7 remove them for good; CI 2026-11-10 21:21 UTC had none),
+    // then the feed says "No new matches right now" (site code).
+    assertThat(jobs().first().or(emptyFeed())).isVisible(FEED_LOADED);
+    assertThat(role(AriaRole.HEADING, "Let Hirion scan the job market for you")).hasCount(0);
     assertThat(main().getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions()
           .setName(Pattern.compile("^We found")))).hasCount(0);
-    assertThat(main().getByRole(AriaRole.LINK, exactName("Unlock with Basic"))).hasCount(0);
-    if (cards().count() == 0) {
-      throw new SkipException("the Premium feed is empty (\"No new matches right now\"): no job card to check;"
+    int n = jobs().count();
+    if (n == 0) {
+      throw new SkipException("the Premium feed is empty (\"No new matches right now\"): no job to check;"
             + " new matches arrive daily");
     }
+    assertThat(main().getByText(n + " jobs found for you", exactText())).isVisible();
+    assertThat(main().getByRole(AriaRole.BUTTON, exactName("Tailor my CV"))).hasCount(1);
   }
 
   // PREM-4
@@ -91,12 +101,16 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Story("PREM-4 Every job card offers all Premium actions")
   @Test(priority = 104, dependsOnGroups = "premium", description = "PREM-4 Card actions")
   public void prem4_cardActions() {
-    int n = openFeedWithCards();
-    for (String action : CARD_ACTIONS) {
-      assertThat(main().getByRole(AriaRole.BUTTON, exactName(action))).hasCount(n);
+    int n = openFeedWithJobs();
+    assertThat(jobs().getByRole(AriaRole.BUTTON, exactName("Save"))).hasCount(n);
+    // An external job may have no score.
+    Locator ownJobs = jobs().filter(new Locator.FilterOptions().setHasNot(
+          page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(REMOVE_EXTERNAL).setExact(true))));
+    assertThat(ownJobs.filter(new Locator.FilterOptions().setHasText(MATCH_SCORE))).hasCount(ownJobs.count());
+    for (String action : JOB_ACTIONS) {
+      assertThat(main().getByRole(AriaRole.BUTTON, exactName(action))).hasCount(1);
     }
-    // the score badge is "95" + "match" in two spans, capitals only by CSS (docs/intent.md)
-    assertThat(main().getByText("match", new Locator.GetByTextOptions().setExact(true))).hasCount(n);
+    assertThat(main().getByRole(AriaRole.BUTTON, exactName("Hide"))).hasCount(0);
   }
 
   // PREM-8
@@ -108,7 +122,9 @@ public class PremiumDashboardTest extends PremiumAccountTest {
     for (String text : ANALYTICS_TEXTS) {
       assertThat(main().getByText(text, new Locator.GetByTextOptions().setExact(true)).first()).isVisible();
     }
-    assertThat(main().getByRole(AriaRole.HEADING, exactName("Unlock Hirion Premium"))).hasCount(0);
+    for (String gate : GATE_TEXTS) {
+      assertThat(main().getByText(gate, exactText())).hasCount(0);
+    }
   }
 
   @Story("PREM-8 Analytics is unlocked for the Premium trial")
@@ -116,8 +132,9 @@ public class PremiumDashboardTest extends PremiumAccountTest {
         description = "PREM-8 Analytics tab has no Pro badge")
   public void prem8_analyticsTabHasNoProBadge() {
     openDashboard();
-    // The badge is shown while the subscription is still loading, so wait until the name settles (D20 closed).
-    assertThat(role(AriaRole.BUTTON, "Analytics")).isVisible(SLOW);
+    // The accessible name is always "Analytics", so the text is checked: a badge would be part of it.
+    assertThat(sidebarLink("Analytics")).hasText(Pattern.compile("^Analytics$"),
+          new LocatorAssertions.HasTextOptions().setTimeout(30_000));
   }
 
   // PREM-10
@@ -126,7 +143,7 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Test(priority = 107, dependsOnGroups = "premium", description = "PREM-10 Home page of a Premium user")
   public void prem10_homeWithoutPricing() {
     open("/");
-    Locator dashboardLink = page.getByRole(AriaRole.BANNER).getByRole(AriaRole.LINK, exactName("Dashboard"));
+    Locator dashboardLink = page.getByRole(AriaRole.BANNER).getByRole(AriaRole.LINK, exactName("Home"));
     assertThat(dashboardLink).hasAttribute("href", "/dashboard"); // also proves the page knows the session
     assertThat(page.locator("#pricing")).hasCount(0); // locator-exception: section anchor #pricing
   }
@@ -136,23 +153,23 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Story("PREM-5 Save moves a job to Saved")
   @Test(priority = 111, dependsOnGroups = "premium", description = "PREM-5 Save a job")
   public void prem5_saveMovesJobToSaved() {
-    int n = openFeedWithCards();
-    savedTitle = jobCards().first().getByRole(AriaRole.HEADING).first().innerText().trim();
-    savedBefore = savedCount(); // opens the Saved tab
-    int sameTitleBefore = savedWithTitle(savedTitle).count(); // 0 unless a job with the same title is already saved
-    tab("Job Feed").click();
-    assertThat(cards()).hasCount(n, SETTLED);
-    Locator first = jobCards().first();
-    assertThat(first.getByRole(AriaRole.HEADING).first()).hasText(savedTitle); // still the same first card
+    int n = openFeedWithJobs();
+    savedTitle = selectFirstJob();
+    savedBefore = savedCount(); // opens Saved
+    int sameTitleBefore = jobsWithTitle(savedTitle).count(); // 0 unless a job with the same title is already saved
+    openFeed();
+    assertThat(jobs()).hasCount(n, SETTLED);
+    Locator first = jobs().first();
+    assertThat(first.getByText(savedTitle, exactText())).isVisible(); // still the same first job
     // The site shows the saved job at once and stores it by a POST /_serverFn/<id> afterwards (site code). Wait for
     // that answer: in CI 2026-10-30 the next test reloaded too early and the server had 0 saved jobs (PREM-9).
     Response saved = page.waitForResponse(SERVER_FN_POST,
           () -> first.getByRole(AriaRole.BUTTON, exactName("Save")).click());
     Assert.assertTrue(saved.ok(), "saving the job answered " + saved.status() + " " + saved.statusText());
-    assertThat(cards()).hasCount(n - 1, SETTLED);
-    tab("Saved").click();
-    assertThat(jobCards()).hasCount(savedBefore + 1, SETTLED);
-    assertThat(savedWithTitle(savedTitle)).hasCount(sameTitleBefore + 1, SETTLED);
+    assertThat(jobs()).hasCount(n - 1, SETTLED);
+    openSection("Saved");
+    assertThat(jobs()).hasCount(savedBefore + 1, SETTLED);
+    assertThat(jobsWithTitle(savedTitle)).hasCount(sameTitleBefore + 1, SETTLED);
     // After a reload the list comes from the server, not from the page's cache.
     openDashboard();
     Assert.assertEquals(savedCount(), savedBefore + 1, "saved jobs after a reload");
@@ -165,7 +182,7 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   public void prem9_saveRateAfterOneSave() {
     openDashboard();
     int saved = savedCount();
-    Assert.assertTrue(saved >= 1, "no saved job in the Saved tab after PREM-5");
+    Assert.assertTrue(saved >= 1, "no job in Saved after PREM-5");
     openAnalytics();
     // The figures render as 0 until the saved jobs and the feed have loaded (site code: rate = saved > 0 && total > 0
     // ? round(saved / (saved + feed) * 100) : 0). With at least one saved job the loaded rate is > 0, so wait for that
@@ -189,18 +206,18 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Test(priority = 113, dependsOnMethods = "prem5_saveMovesJobToSaved", description = "PREM-5 Unsave a job")
   public void prem5_unsaveRestoresSaved() {
     openDashboard();
-    int before = savedCount(); // leaves the Saved tab open
-    Locator mine = savedWithTitle(savedTitle);
+    int before = savedCount(); // leaves Saved open
+    Locator mine = jobsWithTitle(savedTitle);
     int sameTitle = mine.count();
-    Assert.assertTrue(sameTitle >= 1, "the job saved by PREM-5 is not in the Saved tab");
+    Assert.assertTrue(sameTitle >= 1, "the job saved by PREM-5 is not in Saved");
     Response unsaved = page.waitForResponse(SERVER_FN_POST,
           () -> mine.first().getByRole(AriaRole.BUTTON, exactName("Saved")).click());
     Assert.assertTrue(unsaved.ok(), "unsaving the job answered " + unsaved.status() + " " + unsaved.statusText());
-    assertThat(jobCards()).hasCount(before - 1, SETTLED);
-    assertThat(savedWithTitle(savedTitle)).hasCount(sameTitle - 1, SETTLED);
+    assertThat(jobs()).hasCount(before - 1, SETTLED);
+    assertThat(jobsWithTitle(savedTitle)).hasCount(sameTitle - 1, SETTLED);
     openDashboard();
     Assert.assertEquals(savedCount(), savedBefore,
-          "the Saved tab does not have its count from before PREM-5 again");
+          "Saved does not have its count from before PREM-5 again");
   }
 
   // PREM-6
@@ -209,45 +226,37 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Test(priority = 114, dependsOnGroups = "premium", description = "PREM-6 Mark a job as applied")
   public void prem6_alreadyAppliedMovesJobToApplied() {
     requireFeedActions();
-    int n = openFeedWithCards();
-    // The permanent account already has applied jobs (CI 2026-11-10 20:47 failed on "exactly one line"), so count the
-    // "Applied <date>" lines, and those of today, before and after. The day before is accepted for a run at midnight.
+    int n = openFeedWithJobs();
+    String title = selectFirstJob();
+    // The day before is accepted for a run at midnight.
     LocalDate today = LocalDate.now(ZURICH);
-    Locator appliedOn = main().getByText(APPLIED_ON);
-    Locator appliedToday = main().getByText(Pattern.compile("^Applied (" + Pattern.quote(today.format(APPLIED_DAY))
-          + "|" + Pattern.quote(today.minusDays(1).format(APPLIED_DAY)) + ")$"));
-    openAppliedTab();
-    int allBefore = appliedOn.count();
-    int todayBefore = appliedToday.count();
-    tab("Job Feed").click();
-    assertThat(cards()).hasCount(n, SETTLED);
-    hideFirstCard("Already applied");
-    assertThat(cards()).hasCount(n - 1, SETTLED);
-    // The card leaves the feed at once, the applied record is saved later, and the Applied tab caches its own list
-    // for 30 s without a refresh after the action (site code, candidate D21). Reopening /dashboard drops that cache,
-    // so every try starts with a reload (CI 2026-10-30 failed on the first click).
-    boolean shown = false;
-    for (int attempt = 1; attempt <= APPLIED_ATTEMPTS && !shown; attempt++) {
+    // No Pattern.quote: the browser does not know \\Q...\\E, and a date like "Dec 29, 2026" needs no quoting.
+    Pattern appliedToday = Pattern.compile("^Applied (" + today.format(APPLIED_DAY) + "|"
+          + today.minusDays(1).format(APPLIED_DAY) + ")$");
+    int before = appliedCount(); // the permanent account already has applied jobs
+    openFeed();
+    assertThat(jobs()).hasCount(n, SETTLED);
+    Assert.assertEquals(selectFirstJob(), title, "the first job of the feed changed");
+    main().getByRole(AriaRole.BUTTON, exactName("Applied")).click();
+    assertThat(jobs()).hasCount(n - 1, SETTLED);
+    // The job leaves the feed at once, the applied record is saved later, and Applied caches its own list for 30 s
+    // (site code, candidate D21). Reopening /dashboard drops that cache, so every try starts with a reload (CI
+    // 2026-10-30 failed on the first click).
+    int after = before;
+    for (int attempt = 1; attempt <= APPLIED_ATTEMPTS && after != before + 1; attempt++) {
       openDashboard();
-      openAppliedTab();
+      appliedCount();
       try {
-        assertThat(appliedOn).hasCount(allBefore + 1, SETTLED);
-        assertThat(appliedToday).hasCount(todayBefore + 1, SETTLED);
-        shown = true;
+        assertThat(jobs()).hasCount(before + 1, SETTLED);
       } catch (AssertionFailedError notYet) {
-        // the tab read the list before the server stored the applied job: reload and look again
+        // the page read the list before the server stored the applied job: reload and look again
       }
+      after = jobs().count();
     }
-    Assert.assertTrue(shown, "the Applied tab did not get one more \"Applied " + today.format(APPLIED_DAY)
-          + "\" line (before: " + allBefore + " lines, " + todayBefore + " of today; now " + appliedOn.count()
-          + " / " + appliedToday.count() + ") after " + APPLIED_ATTEMPTS + " tries");
-  }
-
-  /** Opens the Applied tab and waits until its own list has loaded (skeleton cards until then, DASH-3). */
-  private void openAppliedTab() {
-    tab("Applied").click();
-    Locator empty = main().getByText("No applications tracked yet", new Locator.GetByTextOptions().setExact(true));
-    assertThat(main().getByText(APPLIED_ON).first().or(empty)).isVisible(SLOW);
+    Assert.assertEquals(after, before + 1, "jobs in Applied after " + APPLIED_ATTEMPTS + " tries");
+    // The date is shown for the selected job only (the phone cards hold the dates of all jobs, hidden).
+    jobsWithTitle(title).first().getByRole(AriaRole.BUTTON).first().click();
+    assertThat(main().getByText(appliedToday).filter(new Locator.FilterOptions().setVisible(true))).isVisible(SLOW);
   }
 
   // PREM-7
@@ -256,9 +265,9 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   @Test(priority = 115, dependsOnGroups = "premium", description = "PREM-7 Dismiss a job")
   public void prem7_notRelevantRemovesJob() {
     requireFeedActions();
-    int n = openFeedWithCards();
-    hideFirstCard("Not relevant");
-    assertThat(cards()).hasCount(n - 1, SETTLED);
+    int n = openFeedWithJobs();
+    main().getByRole(AriaRole.BUTTON, exactName("Not relevant")).click();
+    assertThat(jobs()).hasCount(n - 1, SETTLED);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -269,15 +278,15 @@ public class PremiumDashboardTest extends PremiumAccountTest {
     assertThat(page).hasURL(DASHBOARD_URL);
   }
 
-  /** Opens the Job Feed and returns the number of cards; skips the test when no card is left (design.md). */
-  private int openFeedWithCards() {
+  /** Opens the Job Feed and returns the number of jobs; skips the test when no job is left (design.md). */
+  private int openFeedWithJobs() {
     openDashboard();
-    try {
-      assertThat(cards().first()).isVisible(FEED_LOADED);
-    } catch (AssertionFailedError e) {
-      throw new SkipException("no job card left in the Premium feed for this action");
+    assertThat(jobs().first().or(emptyFeed())).isVisible(FEED_LOADED);
+    int n = jobs().count();
+    if (n == 0) {
+      throw new SkipException("no job left in the Premium feed for this action");
     }
-    return cards().count();
+    return n;
   }
 
   /** PREM-6/7 change the permanent account for good: only on a manual run with -Dqa.feedActions=true. */
@@ -288,44 +297,75 @@ public class PremiumDashboardTest extends PremiumAccountTest {
     }
   }
 
+  /** The aria-label is the name alone, so the counters ("Saved 3") are not part of it. */
+  private Locator sidebarLink(String name) {
+    return page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Account menu").setExact(true))
+          .getByRole(AriaRole.LINK, exactName(name));
+  }
+
+  private void openSection(String name) {
+    sidebarLink(name).click();
+    assertThat(h1(name)).isVisible(SLOW);
+  }
+
+  private void openFeed() {
+    sidebarLink("Job Feed").click();
+    assertThat(h1("Your job matches")).isVisible(SLOW);
+  }
+
   /**
-   * From the Job Feed of a freshly opened dashboard: opens the Saved tab and returns the number of saved jobs. The
-   * Saved list and the feed load together, and the tab shows "No saved jobs yet" while nothing has loaded, so the feed
-   * is given time to show its cards first (an empty feed is allowed).
+   * Opens Saved and returns the number of saved jobs. The page says "No saved jobs yet" while nothing has loaded, so
+   * the counter in the sidebar, which appears only with the loaded list, is waited for first.
    */
   private int savedCount() {
-    try {
-      assertThat(cards().first()).isVisible(FEED_LOADED);
-    } catch (AssertionFailedError emptyFeed) {
-      // the account may have no unsaved job left in its feed; the Saved list has loaded by now anyway
-    }
-    tab("Saved").click();
-    Locator empty = main().getByText("No saved jobs yet", new Locator.GetByTextOptions().setExact(true));
-    assertThat(jobCards().first().or(empty)).isVisible(SLOW);
-    return jobCards().count();
+    Locator link = sidebarLink("Saved");
+    assertThat(link).hasText(SAVED_LINK, new LocatorAssertions.HasTextOptions().setTimeout(30_000));
+    Matcher m = SAVED_LINK.matcher(link.innerText().trim());
+    Assert.assertTrue(m.find(), "no counter in the sidebar link \"Saved\"");
+    int saved = Integer.parseInt(m.group(1));
+    openSection("Saved");
+    assertThat(jobs()).hasCount(saved, SETTLED);
+    return saved;
   }
 
-  /** Job cards in the open tab whose heading is exactly {@code title}. */
-  private Locator savedWithTitle(String title) {
-    return jobCards().filter(new Locator.FilterOptions().setHas(
-          page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName(title).setExact(true))));
+  /** Opens Applied, waits until its own list has loaded and returns the number of applied jobs. */
+  private int appliedCount() {
+    openSection("Applied");
+    assertThat(main().getByText(APPLIED_LOADED)).isVisible(SLOW);
+    return jobs().count();
   }
 
-  /** Each job card is an article with the job title as heading and a "View job" button (site code 2026-11-10). */
-  private Locator jobCards() {
-    return main().getByRole(AriaRole.ARTICLE).filter(new Locator.FilterOptions()
-          .setHas(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("View job").setExact(true))));
+  private Locator emptyFeed() {
+    return main().getByText("No new matches right now", exactText());
+  }
+
+  /** The entries of the job list, the same in Job Feed, Saved and Applied. */
+  private Locator jobs() {
+    return main().getByRole(AriaRole.LIST, exactName("Job matches")).getByRole(AriaRole.LISTITEM);
+  }
+
+  private Locator jobsWithTitle(String title) {
+    return jobs().filter(new Locator.FilterOptions().setHas(
+          page.getByText(title, new Page.GetByTextOptions().setExact(true))));
+  }
+
+  /**
+   * Selects the first job and returns its title: the first line of the entry after the one-letter company icon. The
+   * title must also be the heading of the selected job.
+   */
+  private String selectFirstJob() {
+    Locator entry = jobs().first().getByRole(AriaRole.BUTTON).first();
+    entry.click();
+    String title = entry.innerText().lines().map(String::trim).filter(line -> line.length() > 1).findFirst()
+          .orElseThrow(() -> new AssertionError("the first job has no title"));
+    assertThat(main().getByRole(AriaRole.HEADING, exactName(title)).first()).isVisible();
+    return title;
   }
 
   private void openAnalytics() {
     openDashboard();
-    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(ANALYTICS_TAB)).first().click();
-    assertThat(main().getByText("Your performance", new Locator.GetByTextOptions().setExact(true))).isVisible(SLOW);
-  }
-
-  private void hideFirstCard(String choice) {
-    main().getByRole(AriaRole.BUTTON, exactName("Hide")).first().click();
-    page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName(choice).setExact(true)).click();
+    openSection("Analytics");
+    assertThat(main().getByText("Your performance", exactText())).isVisible(SLOW);
   }
 
   /**
@@ -352,20 +392,15 @@ public class PremiumDashboardTest extends PremiumAccountTest {
         + "   const rest = b.innerText.replace(label, ''); if (/\\d/.test(rest)) return rest; }"
         + " return null; }";
 
-  /** One "Tailor my CV" button per job card. */
-  private Locator cards() {
-    return main().getByRole(AriaRole.BUTTON, exactName("Tailor my CV"));
-  }
-
-  private Locator tab(String name) {
-    return role(AriaRole.BUTTON, name);
-  }
-
   private Locator main() {
     return page.getByRole(AriaRole.MAIN);
   }
 
   private static Locator.GetByRoleOptions exactName(String name) {
     return new Locator.GetByRoleOptions().setName(name).setExact(true);
+  }
+
+  private static Locator.GetByTextOptions exactText() {
+    return new Locator.GetByTextOptions().setExact(true);
   }
 }

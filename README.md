@@ -37,7 +37,7 @@ The project is the capstone of the *Agentic Engineering Crash Course*. Its quest
 | Registration | 4-step signup wizard, plan preselection by URL, Back keeps the entered data |
 | Dashboard | sidebar links, Talent Pool and market scan cards, profile progress, plan gate on Saved / Applied / Archive / Analytics, preferences |
 | Settings | profile, CV upload, password change, plan and billing view |
-| Premium account | sign-in and Premium plan state, job cards and their actions (Save and unsave; Already applied / Not relevant only with `-Dqa.feedActions=true`), unlocked Analytics and Save rate, no pricing on the home page; AI dialogs (Help me stand out, Tailored CV, Cover letter) only with `-Dqa.ai=true` |
+| Premium account | sign-in and Premium plan state, job list and the actions of the selected job (Save and unsave; Applied / Not relevant only with `-Dqa.feedActions=true`), unlocked Analytics and Save rate, no pricing on the home page; AI dialogs (Help me stand out, Tailored CV, Cover letter) only with `-Dqa.ai=true` |
 | Account deletion | the disposable Free test account is deleted at the end and can no longer sign in (the Premium account is never deleted) |
 
 ---

@@ -69,10 +69,28 @@ public class PremiumSignInTest extends PremiumAccountTest {
         Assert.fail("the Premium account did not reach /dashboard after \"Sign in\" (still on " + URI.create(p.url())
               .getPath() + "): check " + EMAIL_ENV + " / " + PASSWORD_ENV + " and that the account still exists");
       }
+      closeNewDesignNotice(p);
       login.storageState(new BrowserContext.StorageStateOptions().setPath(SESSION));
     } finally {
       login.close();
     }
+  }
+
+  /**
+   * Accounts created before 2026-11-21 see "Welcome to your new dashboard!" once; it covers the page. "Check it out"
+   * only closes it, the site remembers that in the account (human decision 2026-12-29).
+   */
+  private static void closeNewDesignNotice(Page p) {
+    Locator ok = p.getByRole(AriaRole.DIALOG,
+          new Page.GetByRoleOptions().setName("Welcome to your new dashboard!").setExact(true))
+          .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Check it out").setExact(true));
+    try {
+      ok.waitFor(new Locator.WaitForOptions().setTimeout(5_000));
+    } catch (TimeoutError notShown) {
+      return; // already seen by this account
+    }
+    ok.click();
+    assertThat(ok).hasCount(0);
   }
 
   // PREM-16

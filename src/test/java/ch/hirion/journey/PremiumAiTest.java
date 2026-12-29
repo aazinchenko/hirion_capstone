@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /**
- * Group PREM: the AI dialogs of a Premium job card (PREM-11..13),
+ * Group PREM: the AI dialogs of a Premium job (PREM-11..13),
  * openspec/specs/premium-trial (Premium account since change use-existing-premium-account).
  *
  * <p>Every AI call costs the site owner money: the tests run only with -Dqa.ai=true (never in CI; the hook
@@ -37,9 +37,11 @@ public class PremiumAiTest extends PremiumAccountTest {
         new LocatorAssertions.IsVisibleOptions().setTimeout(90_000);
   /**
    * E.g. "29 tailored applications left this month." -- in the stand-out dialog it shares one paragraph with "Based
-   * only on what is in your CV. ...", so the pattern is not anchored at the end (seen live 2026-10-24).
+   * only on what is in your CV. ...", so the pattern is not anchored at the end (seen live 2026-10-24). A job opened
+   * before shows the other text instead (site code 2026-12-29).
    */
-  private static final Pattern MONTHLY_COUNTER = Pattern.compile("^\\d+ tailored applications left this month\\.");
+  private static final Pattern MONTHLY_COUNTER = Pattern.compile("^(\\d+ tailored applications left"
+        + " this month\\.|Showing what we generated for this job earlier\\.)");
   private static final LocatorAssertions.IsVisibleOptions FEED_LOADED =
         new LocatorAssertions.IsVisibleOptions().setTimeout(60_000);
 
@@ -86,8 +88,7 @@ public class PremiumAiTest extends PremiumAccountTest {
     assertThat(dialog.getByText("ATS-friendly", exact())).isVisible(AI_DONE);
     // the title "Tailored CV" from the site code is not in the live dialog (first -Dqa.ai run, 2026-10-24)
     assertThat(dialog.getByText("Closely tailored", exact())).isVisible();
-    assertThat(dialog.getByText("Classic", exact())).isVisible();
-    assertThat(dialog.getByText("Modern", exact())).isVisible();
+    assertTemplates(dialog);
     for (String download : List.of(".txt", "PDF")) {
       assertThat(dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(download).setExact(true)))
             .isVisible();
@@ -105,15 +106,14 @@ public class PremiumAiTest extends PremiumAccountTest {
     requireAiFlag();
     openFirstCardAction("Write Cover Letter");
     Locator dialog = page.getByRole(AriaRole.DIALOG);
-    assertThat(dialog.getByText("Letterhead", exact())).isVisible(AI_DONE);
+    assertThat(copyButton(dialog)).isVisible(AI_DONE);
     assertThat(dialog.getByText("Cover letter", exact()).first()).isVisible();
-    assertThat(dialog.getByText("Plain", exact())).isVisible();
-    assertThat(copyButton(dialog)).isVisible();
+    assertTemplates(dialog);
   }
 
   // ---------------------------------------------------------------------------------------------
 
-  /** Opens the Job Feed and clicks one AI button of the first card (once per run). */
+  /** Opens the Job Feed and clicks one AI button of the selected (first) job, once per run. */
   private void openFirstCardAction(String button) {
     open("/dashboard");
     assertThat(page).hasURL(DASHBOARD_URL);
@@ -125,6 +125,14 @@ public class PremiumAiTest extends PremiumAccountTest {
       throw new SkipException("no job card in the Premium feed for \"" + button + "\"");
     }
     first.click();
+  }
+
+  /** The template buttons "Professional" and "Modern"; a note follows the name in the same button. */
+  private static void assertTemplates(Locator dialog) {
+    for (String template : List.of("Professional", "Modern")) {
+      assertThat(dialog.getByRole(AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName(Pattern.compile("^" + template + "\\b")))).isVisible();
+    }
   }
 
   private static Locator copyButton(Locator dialog) {
