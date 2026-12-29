@@ -3,7 +3,7 @@
 - [x] 1.1 AGENTS.md: exception for the one owner-granted Premium account (credentials only from `QA_PREMIUM_EMAIL` / `QA_PREMIUM_PASSWORD`, never printed; never clicked on it: Delete account, Manage/Cancel subscription, plan or payment buttons, Update password, Save preferences, profile/CV changes; PREM-6/7 only with `-Dqa.feedActions=true`); the old Premium-trial rule removed. Verify: `grep -n "Premium" AGENTS.md`.
 - [x] 1.2 `scripts/guard-live-run.mjs` also asks for commands with `testng-premium.xml` or `-Dqa.feedActions`. Verify: pipe a sample command into the hook and quote the "ask" output.
 - [x] 1.3 `support/PremiumAccountTest` (storage state `.auth/premium.json`). Verify: `mvn -q test-compile`.
-- [ ] 1.4 Human: GitHub secrets `QA_PREMIUM_EMAIL`, `QA_PREMIUM_PASSWORD`; same variables set locally for a live run. Verify: human confirms (values never shown).
+- [x] 1.4 Human: GitHub secrets `QA_PREMIUM_EMAIL`, `QA_PREMIUM_PASSWORD`; no local variables (human decision 2026-12-29). Verify: human confirms (values never shown).
 
 ## 2. Tests
 

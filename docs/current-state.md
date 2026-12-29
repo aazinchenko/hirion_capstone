@@ -1,6 +1,8 @@
 # Current state -- Capstone Hirion.ch (handoff 2026-11-10, pause of ~2 weeks)
 
 ## Update 2026-12-29 -- read this first
+- No change is active: all three changes of the redesign are archived. Of the handoff steps below, step 2 is still open: one
+  manual CI premium run with "feed_actions" (PREM-6, 7), only on a human decision; so are the defects of step 4.
 - hirion.ch has a new home page, /about and /for-employers. Change `update-public-tests-to-new-site` (archived
   2026-12-29): new headings and metadata (PUB-1, I18N-1/2/3/5, QA-4, FOOT-1), new PUB-6, PUB-7, ABOUT-1, EMP-1..3.
   Suites after both changes: public 73, Free 37, Premium 15, all 125.
@@ -13,9 +15,10 @@
   45 s, retries and proves the deletion by a refused sign-in; three live runs deleted their account with one click. The
   human disabled the CI workflow and enabled it again on 2026-12-29 for the premium runs; whether the nightly run stays on is
   their decision.
-- Premium suite: PREM-4, PREM-5, PREM-8, PREM-10 were red since the new layout. Change `use-existing-premium-account`,
-  section 4 (2026-12-29): tests follow the list "Job matches" and the sidebar; green live in
-  CI run 52622629473 (10 passed, 5 skipped). Not seen live in the new layout: PREM-6, 7 (feed actions), PREM-11..13 (AI).
+- Premium suite: PREM-4, PREM-5, PREM-8, PREM-10 were red since the new layout. Change `use-existing-premium-account`
+  (archived 2026-12-29), section 4: tests follow the list "Job matches" and the sidebar; green live in
+  CI run 52622629473 (10 passed, 5 skipped). Not seen live in the new layout: PREM-6, 7 (feed actions), PREM-11..13 (AI). The Premium
+  suite runs only in CI: no credentials on the human's computer (human decision 2026-12-29).
 - D13 looks fixed on the dashboard: the Preferences pickers have accessible names (seen live 2026-12-29).
 - For the site owner: is it intended that a Free user can no longer save jobs or track applications?
   Not answered yet; human decision 2026-12-29: the change is archived, the question stays OPEN in `docs/intent.md`.
@@ -110,8 +113,8 @@ Reports: `../capstone-summary-2026-09-25.pdf`, `-09-28.pdf`, `-09-29.pdf`; cheat
 - 2026-10-25: CI found two site changes: D16 fixed (`?plan=basic` keeps Basic) and a new LINK-1 survey text.
   Change 17 `close-d16-update-survey-text` (MODIFIED LINK-1, REG-7, PUB-5): guest tests only. No KNOWN BUG test left.
   Archived by the agent at the human's request (verified: only LINK-1, PUB-5, REG-7 changed); public 63/63.
-- `pnpm spec:check` (2026-12-29): specs 13 · active changes 1 · archived 18; `openspec validate --specs --strict` 13/13.
-  Specs: 79 requirements, 121 scenarios.
+- `pnpm spec:check` (2026-12-29): specs 13 · active changes 0 · archived 19; `openspec validate --specs --strict` 13/13.
+  Specs: 78 requirements, 122 scenarios.
 - Suites (TestNG counts): public 63 (change 13 removed the two FOOT-3 tests; 65 after change 12, 57 before);
   journey 50 (Registration 17, Dashboard 6, Settings 13, PremiumUpgrade 2, PremiumDashboard 9, PremiumAi 3 -- skipped
   without -Dqa.ai) + JourneyCleanup; full suite 113.

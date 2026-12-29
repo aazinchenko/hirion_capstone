@@ -123,3 +123,9 @@ checks, SkipException when no card. Compile + CheckLocatorRules PASS; `openspec 
 
 - The block "CONFIRMED live 2026-12-29" holds the new Premium facts, the block "ASSUMED (site code 2026-12-29, not seen
   live)" PREM-6, 7 and PREM-11 to 13; D25 is recorded as a candidate.
+
+## 1.4 Premium credentials (2026-12-29)
+
+- The GitHub secrets work: CI run 52622629473 signed in to the Premium account (10 passed, 5 skipped).
+- Human decision 2026-12-29 ("Локально не нужен"): no variables on the human's computer; the Premium suite runs only in CI.
+- Not seen live in the new layout when this change was archived: PREM-6, 7 (feed actions) and PREM-11 to 13 (AI dialogs).
