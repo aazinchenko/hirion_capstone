@@ -68,8 +68,8 @@ of `/`, other template names in the AI dialogs.
    Saved.
 2. The no-card trial text "Your 7-day Premium trial is active" is still in the signup code (step 4, `plan=trial`).
    Candidate defect (ASSUMED, not seen live; no probe planned by the human).
-3. ASSUMED (site code 2026-12-29, not seen live with a Premium account): the whole new layout in PREM-3 to PREM-8 and
-   the dialog texts in PREM-12 and PREM-13. The human's CI run confirms or corrects them.
+3. Confirmed by the CI run of 2026-12-29: the layout in PREM-3, 4, 5 (save), 8, 9 and 10. Still ASSUMED (site code
+   only): PREM-6 and PREM-7 and the dialog texts in PREM-11 to PREM-13, which need their own flags.
 4. ANSWERED (human decision 2026-12-29: yes): accounts created before 2026-11-21 see the notice "Welcome to your new dashboard!" once; it covers the page
    until "Check it out" is clicked, and the site remembers the click in the account. PREM-15 clicks it.
 5. Candidate defect (ASSUMED): the header link "Home" of a signed-in user is not translated in FR, DE and IT.

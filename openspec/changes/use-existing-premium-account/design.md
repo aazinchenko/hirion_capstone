@@ -49,6 +49,9 @@ granted by the site owner.
 - **External jobs** come first in the feed and may have no score, so the score check leaves them out.
 - **PREM-6.** The date is shown only for the selected job, so the test counts entries and reads the date after it has
   selected the job by its title. The reloads against the 30 s cache (D21) stay.
+- **Waiting for a server call.** Every action waits for the answer to its own call, recognised by a parameter name in
+  the request (`job`, `jobId`, `via`, `reason`). Opening a list also sends a POST (the text of the selected job); the
+  first live run waited for that one and reloaded before the job was unsaved.
 - **Notice of the new design.** PREM-15 clicks "Check it out" when the notice is shown, before it saves the session (human
   decision 2026-12-29). The click is stored in the account; plan, profile and jobs stay as they are.
 - **PREM-11.** A job opened before shows "Showing what we generated for this job earlier." instead of the counter; both

@@ -94,3 +94,18 @@ checks, SkipException when no card. Compile + CheckLocatorRules PASS; `openspec 
 - 4.5: README and docs/current-state.md updated.
 - 3.2 before the live run (to be repeated after 3.1): `pnpm check` exit 0: `PASS: no forbidden patterns`; `Tests run: 73, Failures: 0, Errors: 0, Skipped: 0` (public suite);
   `spec:check ok — specs: 11 · active changes: 3 · archived: 16`; `Change 'use-existing-premium-account' is valid`.
+
+## 3.1 First live run with the new layout (2026-12-29, started by the human, no AI, no feed actions)
+
+- CI run 52619807126, commit e4074f3, Allure report: 15 tests, 9 passed (PREM-15, 16, 3, 4, 8, 8, 10, 5 save, 9),
+  5 skipped (PREM-6, 7, 11, 12, 13), 1 failed: `PREM-5 Unsave a job`, `Saved does not have its count from before PREM-5
+  again expected [0] but found [1]`.
+- Cause (site code + reproduction, not seen in a trace): the text of the selected job is loaded by a POST too
+  (`dashboard-DZ4kaqvX.js`, method POST). The test took that answer for the answer to "unsave" and reloaded at once. On a
+  local imitation with such a slow call the old test fails the same way (`saved jobs after a reload expected [2] but
+  found [1]`), the new one passes.
+- Fix: PREM-5, 6 and 7 wait for the call with their own parameter; no assertion changed. Local imitation: feed with
+  jobs, all flags `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`; empty feed `Failures: 0, Skipped: 10`.
+- One job may be left in Saved of the Premium account; the checks are relative, so the next run works with it.
+- 3.1 stays open until a green live run.
+- `pnpm check` after the fix, exit 0: `PASS: no forbidden patterns`; `Tests run: 73, Failures: 0, Errors: 0, Skipped: 0` (public suite); `spec:check ok`.
