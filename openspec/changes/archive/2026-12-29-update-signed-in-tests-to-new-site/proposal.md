@@ -41,6 +41,7 @@ None.
 
 1. Answered by the live run of 2026-12-29: the plan gate on Saved, Applied, Archive and Analytics, the sections of
    Preferences, the sidebar on `/settings` and the field "City" are as specified.
-2. For a human: is it intended that a Free user can no longer save jobs or track applications? If not, it is a defect.
+2. For the site owner: is it intended that a Free user can no longer save jobs or track applications? Not answered yet;
+   human decision 2026-12-29: archive this change and keep the question OPEN in `docs/intent.md`.
 3. The gate link says "Start free trial" or "Upgrade to Premium", depending on the account. Its target carries
    `buy=premium`, which probably opens the checkout at once. The tests read it and never click it.

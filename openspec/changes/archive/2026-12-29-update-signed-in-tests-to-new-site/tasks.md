@@ -14,7 +14,7 @@
 
 - [x] 2.1 `README.md` and `docs/current-state.md`: Free suite 37 tests, 125 in total, new signed-in area. Verify:
   `grep -n "125\|Free 37" README.md docs/current-state.md`.
-- [ ] 2.2 Human: `docs/intent.md` gets the facts about the new signed-in area and the answer to open question 2. Verify:
+- [x] 2.2 Human: `docs/intent.md` gets the facts about the new signed-in area and the answer to open question 2. Verify:
   `git log -1 --format=%h -- docs/intent.md`.
 
 ## 3. Gate

@@ -122,13 +122,12 @@ the submit button of step 4 is clicked SHALL be the email-availability check of 
 ### Requirement: REG-9 Signup finishes on the dashboard without email confirmation
 Clicking "Join for free" on step 4 with Free selected SHALL create the account and sign the user in
 without an email confirmation step: the browser SHALL land on `/dashboard` with the heading level 1
-"Welcome back, <first name>".
+"Your job matches".
 
 #### Scenario: Free signup lands on the dashboard
 - **WHEN** a guest completes steps 1-3 of `/signup` with the disposable test user, selects Free on step 4
   and clicks "Join for free"
-- **THEN** the browser URL path is `/dashboard` and the page shows the heading level 1
-  "Welcome back, <first name of the test user>"
+- **THEN** the browser URL path is `/dashboard` and the page shows the heading level 1 "Your job matches"
 
 ### Requirement: REG-10 Show password is reachable by keyboard
 On `/signup` step 1 the button "Show password" SHALL be reachable with the Tab key, that is, it SHALL NOT

@@ -44,3 +44,6 @@
 
 - The facts about the new signed-in area are in. The task stays open: open question 2 (is it intended that Saved, Applied
   and Archive are closed for Free) has no answer yet and is marked OPEN in docs/intent.md.
+- `git log -1 --format=%h -- docs/intent.md` -> `a9ab49f`.
+- Human decision 2026-12-29 ("Да, закрывай"): the task is closed and open question 2 stays OPEN in docs/intent.md for the
+  site owner. The specs describe the site as it is now; if the owner calls it a defect, a new change corrects DASH-14.
