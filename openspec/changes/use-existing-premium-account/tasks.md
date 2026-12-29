@@ -13,7 +13,16 @@
 - [x] 2.4 CI `tests.yml`: premium job active again (nightly + manual), env from the new secrets, checkbox `feed_actions` -> `-Dqa.feedActions`, no `QA_MAILBOX`, no leftover-user step, Allure masks the premium email. Verify: YAML parses; quote the job condition.
 - [x] 2.5 docs: intent.md (Premium account, PREM-1 removed, candidate defect: no-card trial still in signup code), current-state.md, README counts, docs/premium-journey-plan.md marked superseded. Verify: `grep -n "PREM-1\b\|Premium account" docs/intent.md`.
 
+## 4. New layout (2026-12-29)
+
+- [x] 4.1 `PremiumSignInTest`: when the notice "Welcome to your new dashboard!" is shown, click "Check it out" before the session is saved. Verify: `mvn -q test-compile`.
+- [x] 4.2 `PremiumDashboardTest`: sidebar links, list "Job matches", PREM-3 to PREM-10 as specified. Verify: `mvn -q test-compile`, `java scripts/CheckLocatorRules.java src/test/java`.
+- [x] 4.3 `PremiumAiTest`: template names and the text for a job opened before. Verify: `mvn -q test-compile`.
+- [x] 4.4 Run PREM-3 to PREM-8 against a local copy of the page built from the site code (no account, nothing sent to the site). Verify: quote the result line.
+- [x] 4.5 README and docs/current-state.md: the Premium suite follows the new layout. Verify: `grep -n "PREM-4" docs/current-state.md`.
+- [ ] 4.6 Human: docs/intent.md gets the new Premium facts after the live run. Verify: human confirms.
+
 ## 3. Gate
 
-- [ ] 3.1 Live premium run on the human's "да" (no AI, no feed actions); quote the result line and that the Saved count is back after PREM-5 in `change-log.md`.
+- [ ] 3.1 After section 4: live premium run in CI, started by the human (no AI, no feed actions); quote the result line and that the Saved count is back after PREM-5 in `change-log.md`.
 - [ ] 3.2 `pnpm exec openspec validate use-existing-premium-account --strict` and `pnpm check`; quote the summary lines in `change-log.md`.

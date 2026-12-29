@@ -37,6 +37,23 @@ granted by the site owner.
 - **Hook.** `scripts/guard-live-run.mjs` asks the human also for commands with `testng-premium.xml` (a real account
   is changed even if no account is created).
 
+## Decisions 2026-12-29 (new layout)
+
+- **Sidebar.** `tab(...)` buttons are replaced by the links of the navigation "Account menu", with the h1 of the section
+  as the proof that it is open (same helpers as `DashboardTest`).
+- **Counting jobs.** A job is a list item of the list "Job matches", in Job Feed, Saved and Applied alike. "Tailor my CV"
+  is there once, for the selected job, so it no longer counts cards. The phone cards are in the page too, hidden by CSS:
+  only role locators or locators inside the list are used, never a count of plain texts on the page.
+- **Desktop only.** The default 1280 px wide window shows the list with the selected job (from 1024 px). The phone layout
+  is not covered.
+- **External jobs** come first in the feed and may have no score, so the score check leaves them out.
+- **PREM-6.** The date is shown only for the selected job, so the test counts entries and reads the date after it has
+  selected the job by its title. The reloads against the 30 s cache (D21) stay.
+- **Notice of the new design.** PREM-15 clicks "Check it out" when the notice is shown, before it saves the session (human
+  decision 2026-12-29). The click is stored in the account; plan, profile and jobs stay as they are.
+- **PREM-11.** A job opened before shows "Showing what we generated for this job earlier." instead of the counter; both
+  are accepted.
+
 ## Risks
 
 - Owner removes Premium or the session is blocked (rate limit, captcha on login): PREM-15/16 fail clearly, the rest

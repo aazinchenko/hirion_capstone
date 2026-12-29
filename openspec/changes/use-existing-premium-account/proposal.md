@@ -15,7 +15,15 @@ Human decisions (2026-11-10):
 - "Already applied" (PREM-6) and "Not relevant" (PREM-7) cannot be undone on the site, so on the permanent account
   they run only on a manual run, never at night.
 
+Update 2026-12-29: the signed-in area of hirion.ch was redesigned. The last nightly premium runs failed on PREM-4,
+PREM-5, PREM-8 and PREM-10. Site code of that day (`dashboard-DZ4kaqvX.js`, `AppHeader-BWMc-BBV.js`): sidebar links
+instead of tab buttons, a list "Job matches" with the selected job next to it instead of cards that each carry every
+action, "Applied" and "Not relevant" as buttons instead of the "Hide" menu, "Home" instead of "Dashboard" in the header
+of `/`, other template names in the AI dialogs.
+
 ## What Changes
+
+- Update 2026-12-29: PREM-3 to PREM-10 follow the new layout, PREM-11 to PREM-13 the new texts of the AI dialogs.
 
 - REMOVED `PREM-1` (trial in Plan & Billing without checkout), `PREM-2` (trial plan state) and `PREM-14` (deleting an
   account with an active trial): no trial is started and the account is never deleted.
@@ -56,7 +64,12 @@ Human decisions (2026-11-10):
 
 ## Open questions
 
-1. ASSUMED from site code (`dashboard-D8StQNd5.js`, Saved tab cards use the same `toggleSave`): clicking "Saved" in
-   the Saved tab removes the job from Saved. To be seen on the first live run.
+1. ANSWERED by the CI run of 2026-11-10 20:47 UTC (old layout): clicking "Saved" in the Saved tab removes the job from
+   Saved.
 2. The no-card trial text "Your 7-day Premium trial is active" is still in the signup code (step 4, `plan=trial`).
    Candidate defect (ASSUMED, not seen live; no probe planned by the human).
+3. ASSUMED (site code 2026-12-29, not seen live with a Premium account): the whole new layout in PREM-3 to PREM-8 and
+   the dialog texts in PREM-12 and PREM-13. The human's CI run confirms or corrects them.
+4. ANSWERED (human decision 2026-12-29: yes): accounts created before 2026-11-21 see the notice "Welcome to your new dashboard!" once; it covers the page
+   until "Check it out" is clicked, and the site remembers the click in the account. PREM-15 clicks it.
+5. Candidate defect (ASSUMED): the header link "Home" of a signed-in user is not translated in FR, DE and IT.

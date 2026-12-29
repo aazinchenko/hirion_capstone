@@ -79,3 +79,18 @@ was used up by the first run's PREM-6/7 (inferred; no screenshots in CI). PREM-6
 Human decision: "Skip on empty feed". MODIFIED PREM-3 in the delta spec (new scenario "Empty Premium feed": shows
 "No new matches right now" from site code, no teaser, test skipped); test: wait for cards OR that text, teaser
 checks, SkipException when no card. Compile + CheckLocatorRules PASS; `openspec validate --strict` valid.
+
+## 4. New layout (2026-12-29)
+
+- 4.1, 4.2, 4.3: `mvn -q -B test-compile` exit 0; `CheckLocatorRules`: `PASS: no forbidden patterns`.
+- 4.4: suite `testng-premium.xml` with dummy credentials against a local imitation of the site (structure and names from
+  the site code of 2026-12-29; scratch copy, nothing sent to hirion.ch):
+  - feed with jobs, `-Dqa.ai=true -Dqa.feedActions=true`: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`;
+  - empty feed: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 10` (3 AI and 2 feed actions without their flags, 5 without a job).
+  This proves the tests agree with the site code as read, not with the live site: that is 3.1.
+- Found on the way: PREM-6 built its date pattern with `Pattern.quote`; the browser does not know `\Q...\E`, so the date
+  was never found. The fix ea3291e had this error too (never run live). Now without quoting.
+- Test for an empty feed no longer waits 60 s per test: "No new matches right now" ends the wait.
+- 4.5: README and docs/current-state.md updated.
+- 3.2 before the live run (to be repeated after 3.1): `pnpm check` exit 0: `PASS: no forbidden patterns`; `Tests run: 73, Failures: 0, Errors: 0, Skipped: 0` (public suite);
+  `spec:check ok — specs: 11 · active changes: 3 · archived: 16`; `Change 'use-existing-premium-account' is valid`.
