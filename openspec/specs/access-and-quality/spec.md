@@ -85,18 +85,18 @@ console message of type `error` and without an uncaught page error.
 - **THEN** no console message of type `error` and no uncaught page error is recorded
 
 ### Requirement: QA-4 Home page has SEO basics
-The home page `/` SHALL have the document title "Hirion, Swiss jobs matched to your CV, sent by email",
-a meta description "Stop scrolling job boards. Hirion scans every Swiss source and delivers only the
-roles that match your profile.", a canonical link `https://hirion.ch/`, exactly one heading level 1,
+The home page `/` SHALL have the document title "Hirion, The Swiss job market under one roof",
+a meta description "One platform helping candidates navigate their careers and companies discover their next
+great hire. AI job matching for Switzerland.", a canonical link `https://hirion.ch/`, exactly one heading level 1,
 and the site SHALL serve `/robots.txt` and `/sitemap.xml` with HTTP status 200; `/robots.txt` SHALL
 disallow the private areas `/dashboard` and `/settings`.
 
 #### Scenario: Home page metadata
 - **WHEN** a guest opens `/`
-- **THEN** the document title is "Hirion, Swiss jobs matched to your CV, sent by email", the
-  `meta[name="description"]` content is "Stop scrolling job boards. Hirion scans every Swiss source and
-  delivers only the roles that match your profile.", the `link[rel="canonical"]` href is
-  `https://hirion.ch/` and there is exactly one heading level 1
+- **THEN** the document title is "Hirion, The Swiss job market under one roof", the `meta[name="description"]`
+  content is "One platform helping candidates navigate their careers and companies discover their next great hire.
+  AI job matching for Switzerland.", the `link[rel="canonical"]` href is `https://hirion.ch/` and there is exactly
+  one heading level 1
 
 #### Scenario: robots.txt and sitemap.xml
 - **WHEN** a client requests `/robots.txt` and `/sitemap.xml`

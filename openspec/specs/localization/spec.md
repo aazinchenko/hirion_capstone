@@ -14,7 +14,7 @@ element with role `menu` containing the menu items "EN", "FR", "DE" and "IT".
 
 #### Scenario: Default language is English
 - **WHEN** a guest with empty `localStorage` opens `/`
-- **THEN** the header shows the button "EN" and the heading level 1 "Your AI job agent for Switzerland."
+- **THEN** the header shows the button "EN" and the heading level 1 "The Swiss job market under one roof."
 
 #### Scenario: Language menu lists four languages
 - **WHEN** a guest opens `/` and clicks the button "EN"
@@ -27,7 +27,7 @@ code on the language button and SHALL store the choice in `localStorage` under t
 #### Scenario: Switch to German
 - **WHEN** a guest opens `/`, clicks the button "EN" and clicks the menu item "DE"
 - **THEN** the header shows the button "DE", the heading level 1 is
-  "Dein KI-Job-Agent für die Schweiz.", the header link "Loslegen" has `href="/signup"` and
+  "Der Schweizer Stellenmarkt unter einem Dach.", the header link "Loslegen" has `href="/signup"` and
   `localStorage["hirion.lang"]` is `"de"`
 
 ### Requirement: I18N-3 Language choice persists
@@ -36,7 +36,8 @@ another public page.
 
 #### Scenario: German survives a reload
 - **WHEN** a guest opens `/`, switches to "DE" and reloads the page
-- **THEN** the header shows the button "DE" and the heading level 1 is "Dein KI-Job-Agent für die Schweiz."
+- **THEN** the header shows the button "DE" and the heading level 1 is
+  "Der Schweizer Stellenmarkt unter einem Dach."
 
 #### Scenario: German applies on another page
 - **WHEN** a guest opens `/`, switches to "DE" and then opens `/contact`
@@ -55,13 +56,15 @@ The `lang` attribute of the `<html>` element SHALL equal the chosen language cod
 - **THEN** `<html>` has `lang="de"`
 
 ### Requirement: I18N-5 French and Italian translate the home page
-Choosing "FR" or "IT" SHALL show that code on the language button and SHALL translate the heading
-level 1 of `/`: FR "Votre agent IA d'emploi pour la Suisse.", IT "Il tuo agente IA per il lavoro in Svizzera.".
+Choosing "FR" or "IT" SHALL show that code on the language button and SHALL translate the heading level 1 of `/`:
+FR "Le marché de l'emploi suisse sous un même toit.", IT "Il mercato del lavoro svizzero sotto un unico tetto.".
 
 #### Scenario: Switch to French
 - **WHEN** a guest opens `/`, clicks the button "EN" and clicks the menu item "FR"
-- **THEN** the header shows the button "FR" and the heading level 1 is "Votre agent IA d'emploi pour la Suisse."
+- **THEN** the header shows the button "FR" and the heading level 1 is
+  "Le marché de l'emploi suisse sous un même toit."
 
 #### Scenario: Switch to Italian
 - **WHEN** a guest opens `/`, clicks the button "EN" and clicks the menu item "IT"
-- **THEN** the header shows the button "IT" and the heading level 1 is "Il tuo agente IA per il lavoro in Svizzera."
+- **THEN** the header shows the button "IT" and the heading level 1 is
+  "Il mercato del lavoro svizzero sotto un unico tetto."

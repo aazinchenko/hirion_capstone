@@ -1,8 +1,8 @@
 # Current state -- Capstone Hirion.ch (handoff 2026-11-10, pause of ~2 weeks)
 
 ## Update 2026-12-29 -- read this first
-- hirion.ch has a new home page, /about and /for-employers. Change `update-public-tests-to-new-site` (ACTIVE, not
-  archived): new headings and metadata (PUB-1, I18N-1/2/3/5, QA-4, FOOT-1), new PUB-6, PUB-7, ABOUT-1, EMP-1..3.
+- hirion.ch has a new home page, /about and /for-employers. Change `update-public-tests-to-new-site` (archived
+  2026-12-29): new headings and metadata (PUB-1, I18N-1/2/3/5, QA-4, FOOT-1), new PUB-6, PUB-7, ABOUT-1, EMP-1..3.
   Suites after both changes: public 73, Free 37, Premium 15, all 125.
 - The signed-in area is new too: change `update-signed-in-tests-to-new-site` (ACTIVE). Sidebar "Account menu" instead of
   tabs, heading "Your job matches", no job teaser; Saved, Applied, Archive and Analytics are closed for Free. Second live
@@ -109,8 +109,8 @@ Reports: `../capstone-summary-2026-09-25.pdf`, `-09-28.pdf`, `-09-29.pdf`; cheat
 - 2026-10-25: CI found two site changes: D16 fixed (`?plan=basic` keeps Basic) and a new LINK-1 survey text.
   Change 17 `close-d16-update-survey-text` (MODIFIED LINK-1, REG-7, PUB-5): guest tests only. No KNOWN BUG test left.
   Archived by the agent at the human's request (verified: only LINK-1, PUB-5, REG-7 changed); public 63/63.
-- `pnpm spec:check`: specs 11 · active changes 0 · archived 16; `openspec validate --specs --strict` 11/11.
-  Specs: 72 requirements, 110 scenarios.
+- `pnpm spec:check` (2026-12-29): specs 13 · active changes 2 · archived 17; `openspec validate --specs --strict` 13/13.
+  Specs: 78 requirements, 120 scenarios.
 - Suites (TestNG counts): public 63 (change 13 removed the two FOOT-3 tests; 65 after change 12, 57 before);
   journey 50 (Registration 17, Dashboard 6, Settings 13, PremiumUpgrade 2, PremiumDashboard 9, PremiumAi 3 -- skipped
   without -Dqa.ai) + JourneyCleanup; full suite 113.

@@ -7,7 +7,7 @@ The project is the capstone of the *Agentic Engineering Crash Course*. Its quest
 | | |
 |---|---|
 | **Tests** | 125 automated tests (public 73 + Free 37 + Premium 15; in Premium 3 AI tests run only with `-Dqa.ai=true`, 2 feed actions only with `-Dqa.feedActions=true`) after change `update-signed-in-tests-to-new-site` (2026-12-29); last all-green CI run with 97 tests: [37501768600](https://github.com/aazinchenko/hirion_capstone/actions/runs/37501768600); CI workflow `.github/workflows/tests.yml` |
-| **Specs** | 11 capabilities, 72 requirements, 110 scenarios (OpenSpec) |
+| **Specs** | 13 capabilities, 78 requirements, 120 scenarios (OpenSpec) |
 | **Defects found on the live site** | 13 reported, 8 pinned by `KNOWN BUG` tests; 6 of them (D2, D4, D5, D6, D10, D14) fixed by the site, now regular tests; D12 fixed by the site; D16 fixed by the site 2026-10-25 (no `KNOWN BUG` test left); D20 closed 2026-10-24; D1, D8, D9, D11, D19 closed as not relevant (2026-10-24, FOOT-3 removed) |
 | **Timeline** | 25 Sep - 6 Oct 2026, 100 commits |
 | **Stack** | Java 21 · Maven · Playwright for Java 1.55 · TestNG 7.11 · OpenSpec 1.13 |
@@ -130,8 +130,8 @@ mvn -q test -Dsuite=testng-journey.xml -Dqa.mailbox=<your-gmail-name>
 ```
 AGENTS.md                 rules every agent session reads
 docs/                     intent and budget, trust log, decisions, current state
-openspec/specs/           9 approved capability specs (source of truth)
-openspec/changes/archive/ 5 completed changes with proposals, tasks and run evidence
+openspec/specs/           13 approved capability specs (source of truth)
+openspec/changes/archive/ 17 completed changes with proposals, tasks and run evidence
 scripts/                  gates: locator rules, spec check, heal loop, live-run guard
 src/test/java/.../pub     public-site tests
 src/test/java/.../journey signed-in journey tests and account cleanup
