@@ -22,7 +22,7 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
 /**
- * Group EMP: public page /for-employers, openspec/changes/update-public-tests-to-new-site/specs/employers-page.
+ * Group EMP: public page /for-employers, openspec/specs/employers-page.
  * NEVER a real demo request: every non-GET request is answered locally before it leaves the browser.
  * The form posts to the endpoint of the contact form, so the mock works like the one in ContactFormTest.
  */

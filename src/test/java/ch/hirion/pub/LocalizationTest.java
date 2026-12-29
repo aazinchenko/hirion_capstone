@@ -10,7 +10,7 @@ import org.testng.annotations.Test;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.testng.Assert.assertEquals;
 
-/** Group I18N: language switcher, openspec/changes/add-public-coverage/specs/localization. */
+/** Group I18N: language switcher, openspec/specs/localization. */
 @Epic("Public site")
 @Feature("localization")
 public class LocalizationTest extends PublicPageTest {

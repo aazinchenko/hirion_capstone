@@ -16,7 +16,7 @@ import static org.testng.Assert.assertEquals;
 
 /**
  * Group AUTH: guest redirects, login, forgot-password and 404 pages,
- * openspec/changes/add-public-coverage/specs/access-and-quality. Nothing is ever submitted.
+ * openspec/specs/access-and-quality. Nothing is ever submitted.
  */
 @Epic("Public site")
 @Feature("access-and-quality")

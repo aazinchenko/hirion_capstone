@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.testng.Assert.assertTrue;
 
-/** Group PUB: home page smoke, openspec/changes/add-home-smoke/specs/home-page/spec.md. Guest only. */
+/** Group PUB: home page smoke, openspec/specs/home-page/spec.md. Guest only. */
 @Epic("Public site")
 @Feature("home-page")
 public class SmokeTest extends BaseTest {

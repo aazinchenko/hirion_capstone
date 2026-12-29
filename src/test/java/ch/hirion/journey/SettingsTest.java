@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /**
- * Groups SET + DEL: /settings of the registered test user, openspec/changes/add-user-journey/specs/account-settings
+ * Groups SET + DEL: /settings of the registered test user, openspec/specs/account-settings
  * and specs/account-deletion.
  *
  * <p>Starts signed in from .auth/user.json (written by reg9) and is skipped when group "registered" did not

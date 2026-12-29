@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-/** Group FOOT: footer and legal pages, openspec/changes/add-public-coverage/specs/footer-and-legal. */
+/** Group FOOT: footer and legal pages, openspec/specs/footer-and-legal. */
 @Epic("Public site")
 @Feature("footer-and-legal")
 public class FooterLegalTest extends PublicPageTest {

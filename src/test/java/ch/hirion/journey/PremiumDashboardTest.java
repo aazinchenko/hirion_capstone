@@ -27,7 +27,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 /**
  * Group PREM: /dashboard and / of the owner-granted Premium account (session from PremiumSignInTest.prem15),
- * openspec/changes/use-existing-premium-account/specs/premium-trial.
+ * openspec/specs/premium-trial.
  *
  * <p>The account is permanent, so every check is relative to its current state (counts before / after) and the job
  * saved by PREM-5 is unsaved again (prem5_unsave). Read-only checks run first (priorities 103-107), the AI dialogs next

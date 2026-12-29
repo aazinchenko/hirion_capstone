@@ -22,7 +22,7 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
 /**
- * Group CONT: contact form, openspec/changes/add-public-coverage/specs/contact-form.
+ * Group CONT: contact form, openspec/specs/contact-form.
  * NEVER a real submit: every non-GET request is answered locally before it leaves the browser.
  * Only requests to the form endpoint are counted: Stripe.js posts its own beacon at random moments.
  */

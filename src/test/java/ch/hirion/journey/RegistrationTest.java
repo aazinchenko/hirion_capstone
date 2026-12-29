@@ -27,7 +27,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 /**
  * Group REG + plan AUTH-03: signup wizard steps 1-4 and signing in with the registered account,
- * openspec/changes/add-user-journey/specs/signup (REG-1 / REG-2 live in the public suite).
+ * openspec/specs/signup (REG-1 / REG-2 live in the public suite).
  *
  * <p>Only reg9_freeSignupLandsOnDashboard creates an account. Every other wizard test is a guest that stops
  * before the last step's submit button. reg4 and auth6 run after reg9 and use the registered test user.

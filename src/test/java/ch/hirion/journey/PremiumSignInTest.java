@@ -25,7 +25,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 /**
  * Group PREM gate: sign-in to the owner-granted Premium account (PREM-15) and its plan state (PREM-16),
- * openspec/changes/use-existing-premium-account/specs/premium-trial.
+ * openspec/specs/premium-trial.
  *
  * <p>Both tests are in group "premium"; every other Premium test depends on it. Nothing on Plan & Billing is clicked.
  * The sign-in runs in its own context WITHOUT tracing, so the typed password never lands in a trace file. The email

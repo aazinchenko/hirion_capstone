@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /**
- * Group DASH: /dashboard of the registered test user, openspec/changes/update-signed-in-tests-to-new-site/specs/dashboard.
+ * Group DASH: /dashboard of the registered test user, openspec/specs/dashboard.
  *
  * <p>Starts signed in from .auth/user.json (written by reg9) and is skipped when group "registered" did not
  * pass. The sidebar "Account menu" opens every section. A Free user sees no jobs: the Job Feed shows two cards

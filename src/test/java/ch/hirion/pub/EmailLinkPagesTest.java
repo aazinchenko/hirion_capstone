@@ -20,7 +20,7 @@ import static org.testng.Assert.fail;
 
 /**
  * Group LINK: pages opened from emails, visited by a guest without a valid link,
- * openspec/changes/sync-specs-with-site-scan/specs/email-link-pages. Nothing real is ever sent: the survey
+ * openspec/specs/email-link-pages. Nothing real is ever sent: the survey
  * submit runs with every non-GET request answered locally.
  */
 @Epic("Public site")

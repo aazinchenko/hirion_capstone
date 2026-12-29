@@ -9,7 +9,7 @@ import org.testng.annotations.Test;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-/** Group ABOUT: public page /about, openspec/changes/update-public-tests-to-new-site/specs/about-page. */
+/** Group ABOUT: public page /about, openspec/specs/about-page. */
 @Epic("Public site")
 @Feature("about-page")
 public class AboutPageTest extends PublicPageTest {
