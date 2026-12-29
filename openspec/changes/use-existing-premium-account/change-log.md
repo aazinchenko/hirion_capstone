@@ -109,3 +109,12 @@ checks, SkipException when no card. Compile + CheckLocatorRules PASS; `openspec 
 - One job may be left in Saved of the Premium account; the checks are relative, so the next run works with it.
 - 3.1 stays open until a green live run.
 - `pnpm check` after the fix, exit 0: `PASS: no forbidden patterns`; `Tests run: 73, Failures: 0, Errors: 0, Skipped: 0` (public suite); `spec:check ok`.
+
+## 3.1 Second live run (2026-12-29, started by the human, no AI, no feed actions): green
+
+- CI run 52622629473, commit d507ff4, conclusion `success`; Allure report: 15 tests, 10 passed, 0 failed, 5 skipped
+  (PREM-6, 7, 11, 12, 13). `PREM-5 Unsave a job` passed: Saved has its count from before the save again, also after a
+  reload.
+- 3.2: `Change 'use-existing-premium-account' is valid`; `pnpm check` exit 0 on the same test code (quoted above); the
+  public suite of the same commit is green in CI too (run 52622146599).
+- Not seen live in the new layout: PREM-6, PREM-7 (feed actions) and PREM-11 to PREM-13 (AI).

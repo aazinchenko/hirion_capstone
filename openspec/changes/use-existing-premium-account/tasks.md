@@ -24,5 +24,5 @@
 
 ## 3. Gate
 
-- [ ] 3.1 After section 4: live premium run in CI, started by the human (no AI, no feed actions); quote the result line and that the Saved count is back after PREM-5 in `change-log.md`.
-- [ ] 3.2 `pnpm exec openspec validate use-existing-premium-account --strict` and `pnpm check`; quote the summary lines in `change-log.md`.
+- [x] 3.1 After section 4: live premium run in CI, started by the human (no AI, no feed actions); quote the result line and that the Saved count is back after PREM-5 in `change-log.md`.
+- [x] 3.2 `pnpm exec openspec validate use-existing-premium-account --strict` and `pnpm check`; quote the summary lines in `change-log.md`.

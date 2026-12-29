@@ -11,11 +11,11 @@
   "/"). Signup step 1 on 2026-12-29: 13 of the 21 accounts still exist (first one from the run of 2026-12-08), 8 are
   free. Cause unknown. JourneyCleanup (human-owned) was replaced on 2026-12-29: it logs the site's answer, waits
   45 s, retries and proves the deletion by a refused sign-in; three live runs deleted their account with one click. The
-  human disabled the CI workflow; it is still disabled.
+  human disabled the CI workflow and enabled it again on 2026-12-29 for the premium runs; whether the nightly run stays on is
+  their decision.
 - Premium suite: PREM-4, PREM-5, PREM-8, PREM-10 were red since the new layout. Change `use-existing-premium-account`,
-  section 4 (2026-12-29): tests follow the list "Job matches" and the sidebar; first live run (CI 52619807126): 9
-  passed, 5 skipped (no AI, no feed actions), only "Unsave a job" failed. Cause in the test: it waited for the wrong
-  answer and reloaded too early; fixed, second CI run pending (suite `premium`, both boxes empty).
+  section 4 (2026-12-29): tests follow the list "Job matches" and the sidebar; green live in
+  CI run 52622629473 (10 passed, 5 skipped). Not seen live in the new layout: PREM-6, 7 (feed actions), PREM-11..13 (AI).
 - D13 looks fixed on the dashboard: the Preferences pickers have accessible names (seen live 2026-12-29).
 - For the site owner: is it intended that a Free user can no longer save jobs or track applications?
 - Candidates for a human decision: D23 (the title of "/" stays English in FR, DE and IT), D24 (sitemap.xml lacks
