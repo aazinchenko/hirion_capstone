@@ -22,10 +22,15 @@ on:
   schedule:
     - cron: "15 2 * * *"   # every night 02:15 UTC (04:15 Zurich summer time, 03:15 winter)
 
+# The suites run one after another: free -> premium -> public. Side by side, 2 of 3 full runs (2026-12-29 and 30) hit a
+# site too slow to answer, while 8 of 8 public-only runs did not. "!cancelled()": a failed or skipped suite does not stop
+# the next one. Public is last because "Re-run failed jobs" also repeats every job that needs the failed one: repeating
+# the public suite must not create another account.
 jobs:
   public:
     name: Public suite (guest)
-    if: github.event_name != 'workflow_dispatch' || inputs.suite == 'all' || inputs.suite == 'public'
+    needs: [free, premium]
+    if: "!cancelled() && (github.event_name != 'workflow_dispatch' || inputs.suite == 'all' || inputs.suite == 'public')"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -124,7 +129,8 @@ jobs:
   premium:
     name: Premium account (owner-granted, never created or deleted; AI / feed actions only when ticked)
     # since 2026-11-10 (change use-existing-premium-account): signs in to ONE existing Premium account
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'premium'))
+    needs: free
+    if: "!cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'premium')))"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
