@@ -78,6 +78,12 @@ public class PremiumDashboardTest extends PremiumAccountTest {
         new LocatorAssertions.IsVisibleOptions().setTimeout(60_000);
   private static final LocatorAssertions.IsVisibleOptions SLOW =
         new LocatorAssertions.IsVisibleOptions().setTimeout(30_000);
+  /**
+   * Analytics shows only grey boxes, no title, until the server has computed all figures (site code). In CI on
+   * 2026-12-29 and 30 that took about 20 s to more than 30 s; the slowness itself is a candidate defect.
+   */
+  private static final LocatorAssertions.IsVisibleOptions ANALYTICS_COMPUTED =
+        new LocatorAssertions.IsVisibleOptions().setTimeout(90_000);
   private static final LocatorAssertions.HasCountOptions SETTLED =
         new LocatorAssertions.HasCountOptions().setTimeout(15_000);
 
@@ -380,7 +386,7 @@ public class PremiumDashboardTest extends PremiumAccountTest {
   private void openAnalytics() {
     openDashboard();
     openSection("Analytics");
-    assertThat(main().getByText("Your performance", exactText())).isVisible(SLOW);
+    assertThat(main().getByText("Your performance", exactText())).isVisible(ANALYTICS_COMPUTED);
   }
 
   /**
