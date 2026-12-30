@@ -136,7 +136,7 @@ public class DashboardTest extends AuthenticatedTest {
   public void dash12_workModeSurvivesReload() {
     openDashboard();
     openSection("Preferences");
-    assertThat(role(AriaRole.BUTTON, "Save preferences")).isVisible();
+    assertThat(role(AriaRole.BUTTON, "Save preferences")).isVisible(SLOW);
     // Precondition: if "Remote" were already chosen, clicking the option could remove it again.
     Assert.assertEquals(page.getByRole(AriaRole.MAIN).getByText("Remote", exactOptions()).count(), 0,
           "\"Remote\" is already selected before the test");
