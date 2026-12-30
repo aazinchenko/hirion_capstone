@@ -193,12 +193,24 @@ public class SmokeTest extends BaseTest {
 
   // PUB-6: read-only searches; the numbers change daily, so only "> 0" is checked
 
+  /**
+   * Waits for the counter's answer. The site sometimes has no job data for some seconds and says so (candidate D27,
+   * 3 of 12 CI runs by 2026-12-30): the test still fails, without a retry, but it names the reason.
+   */
+  private void assertCounted(Locator answer) {
+    Locator noData = jobCount.getByText("Could not count right now", new Locator.GetByTextOptions().setExact(false));
+    assertThat(answer.or(noData)).isVisible(COUNTED);
+    assertTrue(noData.count() == 0, "candidate defect D27, the site has no job data at the moment. The job counter says: "
+          + (noData.count() == 0 ? "" : noData.innerText()));
+    assertThat(answer).isVisible();
+  }
+
   @Story("PUB-6 Live job counter")
   @Test(description = "PUB-6 Suggested title shows a count")
   public void pub6_suggestedTitleShowsCount() {
     inSection(jobCount, AriaRole.BUTTON, "Accountant").click();
     Locator line = jobCount.getByText(OPEN_JOBS);
-    assertThat(line).isVisible(COUNTED);
+    assertCounted(line);
     Matcher found = OPEN_JOBS.matcher(line.innerText().trim());
     assertTrue(found.matches(), "counter line: " + line.innerText());
     assertTrue(Integer.parseInt(found.group(1).replaceAll("\\D", "")) > 0, "no open jobs: " + line.innerText());
@@ -212,7 +224,7 @@ public class SmokeTest extends BaseTest {
     jobCount.getByRole(AriaRole.TEXTBOX, new Locator.GetByRoleOptions().setName("e.g. Financial Controller")
           .setExact(true)).fill("zzqxwv");
     inSection(jobCount, AriaRole.BUTTON, "Show results").click();
-    assertThat(jobCount.getByText(Pattern.compile("^No jobs titled \"zzqxwv\" right now\\."))).isVisible(COUNTED);
+    assertCounted(jobCount.getByText(Pattern.compile("^No jobs titled \"zzqxwv\" right now\\.")));
   }
 
   @Story("PUB-6 Live job counter")
